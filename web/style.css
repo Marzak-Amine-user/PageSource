@@ -153,3 +153,4 @@ textarea{display:block;resize:vertical;min-height:84px;font:inherit;width:100%;p
   #cards{display:block}
   #cards article{break-inside:avoid;margin-bottom:16px}
 }
+#ocrOption{margin:12px 0 18px} #ocrOption p{padding:5px 0}

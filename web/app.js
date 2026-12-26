@@ -4,7 +4,7 @@ const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;")
   .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const local = !inBrowser;
 const prompts = ["Comment calculer la marge totale ?", "WHERE ou HAVING ?", "Dijsktra", "Recette des crêpes"];
-const citation = h => h.name + " · p. " + h.page + " · § " + h.block;
+const citation = h => h.name + " · p. " + h.page + " · § " + h.block + (h.ocr?" · OCR":"");
 const quoteText = h => "« " + h.text + " »\n— " + citation(h);
 let privateMode = false, docs = [], hits = [], generation = 0, lastQuestion = "";
 let fileUrl = null;
@@ -55,7 +55,7 @@ function show(index) {
   readerVersion++;
   clearFile();
   document.querySelectorAll(".hit").forEach((el,i)=>el.setAttribute("aria-pressed",i===index));
-  $("reader").innerHTML = `<div class="citation"><b class="tag">Extrait original</b><span>PAGE ${h.page} / ${docs.find(x=>x.id===h.id).pages}</span></div>
+  $("reader").innerHTML = `<div class="citation"><b class="tag">${h.ocr?"OCR · vérifier sur le PDF":"Extrait original"}</b><span>PAGE ${h.page} / ${docs.find(x=>x.id===h.id).pages}</span></div>
     <h2>${esc(h.name)}</h2><blockquote>${highlighted(h.text,lastQuestion)}</blockquote>
     ${coverage(h)}<div class="actions"><button id="pin"></button><button id="copy">Copier la citation</button>
     ${privateMode ? '<button id="original">Consulter le fichier</button>' :
@@ -180,14 +180,15 @@ function shelf() {
   $("document").innerHTML = '<option value="">Tous les documents</option>'+docs.map(d=>
     `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");
   $("shelf").innerHTML=docs.map(d=>`<div class="book"><div><b>${esc(d.name)}</b>
-    <p class="sub">${d.pages} page(s) ${d.blank?" · "+d.blank+" sans texte":""}</p></div>
+    <p class="sub">${d.pages} page(s) ${d.scanned?.length?" · "+d.scanned.length+" OCR":""} ${d.blank?" · "+d.blank+" sans texte":""}</p></div>
     <button data-filter="${d.id}">Rechercher</button>
     ${privateMode?`<button data-remove="${d.id}">Supprimer</button>`:""}</div>`).join("");
   $("importer").hidden=!privateMode;
+  $("ocrOption").hidden=!local;
   $("clear").hidden=!(inBrowser && privateMode && docs.length);
   $("libraryNote").textContent=privateMode && inBrowser ?
     "Lecture dans cet onglet uniquement. Aucun fichier envoyé au serveur. Vos documents disparaissent après rechargement. Les scans nécessitent un OCR." : privateMode ?
-    "Stockage SQLite sur cette machine. Utilisez des documents de confiance. Les scans nécessitent un OCR préalable." :
+    "Stockage SQLite sur cette machine. Utilisez des documents de confiance. Pour les scans, activez la reconnaissance avant de choisir vos fichiers." :
     "Fiches originales de démonstration. Chaque section correspond à une page. Cliquez sur le bouton d’import en haut pour ouvrir votre propre bibliothèque.";
   $("switch").textContent=privateMode?"Voir la démo":local?"Mes documents locaux":pdfAvailable?"＋ Importer mes PDF":"＋ Importer mes TXT";
 }
@@ -252,12 +253,13 @@ $("files").onchange=async e=>{
   $("shelf").inert=true;
   $("clear").disabled=true;
   let added=0;
+  const scan=$("scan").checked;
   for (const file of files) {
     message("Import · "+file.name);
     const form=new FormData();
     form.append("file",file);
     try {
-      if(local) await api("documents","POST",form);
+      if(local) await api("documents?scan="+scan,"POST",form);
       else await importBrowser(file);
       added++;
     } catch(err) { errors.push(file.name+" — "+err.message); }

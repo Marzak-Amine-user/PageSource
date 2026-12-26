@@ -38,3 +38,25 @@ class Ranking(unittest.TestCase):
     def test_multilingual(self):
         engine = Search([("a", "شبكات الحاسوب"), ("b", "اللغة العربية")])
         self.assertEqual(engine.find("شبكات")[0][1], "a")
+
+
+class PublicBuild(unittest.TestCase):
+    def test_only_explicit_examples(self):
+        import json
+        from pathlib import Path
+        from build import SUBJECTS
+        from evaluate import CASES
+
+        self.assertEqual(set(SUBJECTS), set(CASES))
+        data = Path("web/data.js").read_text(encoding="utf8")
+        payload = json.loads(data.removeprefix("const DEMO=").strip().removesuffix(";"))
+        self.assertEqual({r["id"] for r in payload["rows"]}, set(SUBJECTS))
+        for report in payload["metrics"].values():
+            for case in report["results"]:
+                for ref in case["ids"]:
+                    self.assertIn(ref.split(".")[0], SUBJECTS)
+
+    def test_all_references_exist(self):
+        from evaluate import QUERIES
+        refs = {ref for ref, _ in passages("cours")}
+        self.assertTrue(all(ref in refs for _, ref in QUERIES))

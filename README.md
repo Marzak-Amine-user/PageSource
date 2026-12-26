@@ -47,9 +47,15 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8000
 Avec Docker, `docker compose up --build` lance le moteur lexical sur la même adresse. Un volume nommé conserve les imports entre les redémarrages. Pour la recherche sémantique, utiliser le lancement Python natif avec Ollama sur la même machine.
 
 1. Ouvrir [localhost](http://127.0.0.1:8000) et choisir **Mes documents locaux**.
-2. Sélectionner un ou plusieurs PDF avec texte sélectionnable ou fichiers TXT en UTF-8. Les scans nécessitent un OCR préalable.
+2. Sélectionner un ou plusieurs PDF avec texte sélectionnable ou fichiers TXT en UTF-8. Pour les scans, cocher la reconnaissance OCR avant l’import.
 3. Choisir un document ou tous les fichiers, puis poser la question.
 4. Vérifier la page, copier la citation ou exporter la sélection en texte brut. Le numéro du lecteur PDF peut différer du numéro imprimé dans un polycopié.
+
+### PDF scannés
+
+Le serveur local propose une reconnaissance facultative des pages sans texte indexable. La version Docker embarque Poppler et Tesseract avec les langues française et anglaise. En installation native, rendre `pdftoppm` et `tesseract` accessibles dans le PATH, puis vérifier les langues avec `tesseract --list-langs`. Les langues par défaut sont `fra+eng`. La variable `PS_OCR_LANG` permet de choisir une autre combinaison installée.
+
+L’option déclenche au maximum 60 reconnaissances par document, dans l’ordre physique des pages. La reconnaissance est indiquée sur les citations et dans le carnet. Si un PDF contient déjà un numéro de page ou un en-tête exploitable sur un scan, l’OCR automatique peut ignorer cette page. Les formules, tableaux et manuscrits nécessitent une vérification manuelle. Le site GitHub Pages n’exécute pas Tesseract.
 
 ## Recherche
 

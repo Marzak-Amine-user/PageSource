@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from main import Search, chunks, extract
 import local_ai
+import ocr
 
 ROOT = Path(os.getenv("PS_HOME", "private"))
 LOCK = RLock()
@@ -47,14 +48,21 @@ def connect():
     return db
 
 
+def unpack(payload):
+    saved = json.loads(payload)
+    # Older databases stored a bare array of pages.
+    return (saved, []) if isinstance(saved, list) else (saved["pages"], saved["ocr"])
+
+
 def records():
     with closing(connect()) as db:
-        return [(key, name, json.loads(pages)) for key, name, pages in
+        return [(key, name, *unpack(pages)) for key, name, pages in
                 db.execute("SELECT id,name,pages FROM documents ORDER BY name")]
 
 
-def summary(key, name, pages):
-    return dict(id=key, name=name, pages=len(pages), blank=sum(not p for p in pages))
+def summary(key, name, pages, scanned):
+    return dict(id=key, name=name, pages=len(pages), blank=sum(not p for p in pages),
+                scanned=scanned)
 
 
 @lru_cache(maxsize=1)
@@ -62,8 +70,8 @@ def index():
     rows = records()
     if not rows:
         raise HTTPException(409, "Importez au moins un document.")
-    engine = Search(pair for key, _, pages in rows for pair in chunks(key, pages))
-    return engine, {key: (name, pages) for key, name, pages in rows}
+    engine = Search(pair for key, _, pages, _ in rows for pair in chunks(key, pages))
+    return engine, {key: (name, pages, scanned) for key, name, pages, scanned in rows}
 
 
 @app.get("/api/documents")
@@ -72,7 +80,7 @@ def documents():
 
 
 @app.post("/api/documents", status_code=201)
-def upload(file: UploadFile):
+def upload(file: UploadFile, scan: bool = False):
     name = (file.filename or "").replace("\\", "/").split("/")[-1].strip()
     if not name or len(name) > 160 or any(ord(c) < 32 for c in name):
         raise HTTPException(422, "Nom de fichier invalide.")
@@ -80,8 +88,16 @@ def upload(file: UploadFile):
     if len(body) > MAX:
         raise HTTPException(413, "Maximum 20 Mio par fichier.")
     key = hashlib.sha256(body).hexdigest()
+    scanned = []
+
+    def recognize(raw, number):
+        text = ocr.recognize(raw, number)
+        if text:
+            scanned.append(number)
+        return text
+
     try:
-        pages = extract(name, body)
+        pages = extract(name, body, scan=recognize if scan else None)
     except UnicodeError as exc:
         raise HTTPException(422, "Enregistrez le texte en UTF-8.") from exc
     except ValueError as exc:
@@ -91,12 +107,12 @@ def upload(file: UploadFile):
     with LOCK, closing(connect()) as db, db:
         try:
             db.execute("INSERT INTO documents VALUES(?,?,?,?)",
-                       (key, name, body, json.dumps(pages, ensure_ascii=False)))
+                       (key, name, body, json.dumps({"pages":pages, "ocr":scanned}, ensure_ascii=False)))
         except sqlite3.IntegrityError as exc:
             raise HTTPException(409, "Nom ou contenu déjà importé.") from exc
         db.commit()
         index.cache_clear()
-    return summary(key, name, pages)
+    return summary(key, name, pages, scanned)
 
 
 @app.delete("/api/documents/{key}", status_code=204)
@@ -152,9 +168,9 @@ def search(query: Query):
     output = []
     for score, ref, text in hits:
         key, page, block = ref.rsplit(":", 2)
-        name, pages = lookup[key]
+        name, pages, scanned = lookup[key]
         output.append(dict(id=key, name=name, page=int(page), block=int(block),
-                           text=text, score=round(score, 5), context=pages[int(page)-1]))
+                           ocr=int(page) in scanned, text=text, score=round(score, 5), context=pages[int(page)-1]))
     return output
 
 

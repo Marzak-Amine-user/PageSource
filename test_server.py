@@ -183,3 +183,63 @@ class Synthesis(unittest.TestCase):
             self.assertEqual(res.status_code, 200)
             self.assertFalse(res.json()["abstained"])
             self.assertEqual(res.json()["claims"][0], self.good)
+
+
+class ScanTests(unittest.TestCase):
+    def test_legacy_pages(self):
+        self.assertEqual(server.unpack('["premier","second"]'), (["premier", "second"], []))
+
+    def test_only_blank_pages(self):
+        requested = []
+
+        def recognize(raw, number):
+            requested.append(number)
+            return "Station de mesure"
+
+        pages = extract("a.pdf", pdf(), scan=recognize)
+        self.assertEqual(requested, [2])
+        self.assertIn("mesure", pages[1])
+        self.assertIn("marge", pages[2])
+
+    def test_without_tools(self):
+        import ocr
+        with patch("ocr.available", return_value=False), self.assertRaises(ValueError):
+            ocr.recognize(b"", 1)
+
+    def test_raster_page(self):
+        import os
+        import ocr
+        import subprocess
+        from reportlab.lib.utils import ImageReader
+
+        if not ocr.available():
+            self.skipTest("Tesseract and Poppler are required for raster verification")
+        source = io.BytesIO()
+        source_page = Canvas(source)
+        source_page.setFont("Helvetica", 26)
+        source_page.drawString(55, 650, "Dynamic programming and optimization")
+        source_page.save()
+        raster = subprocess.run(
+            ["pdftoppm", "-singlefile", "-scale-to", "1800", "-png", "-"],
+            input=source.getvalue(), capture_output=True, check=True,
+        ).stdout
+        target = io.BytesIO()
+        canvas = Canvas(target)
+        canvas.drawString(40, 600, "Introduction")
+        canvas.showPage()
+        canvas.drawImage(ImageReader(io.BytesIO(raster)), 0, 0, 595, 842)
+        canvas.save()
+        server.index.cache_clear()
+        self.addCleanup(server.index.cache_clear)
+        with tempfile.TemporaryDirectory() as folder, patch.object(server, "ROOT", Path(folder)), \
+                patch.dict(os.environ, {"PS_OCR_LANG": "eng"}), \
+                TestClient(server.app, headers={"X-PageSource":"1"}) as client:
+            response = client.post("/api/documents?scan=true", files={
+                "file": ("sample.pdf", target.getvalue())
+            })
+            self.assertEqual(response.status_code, 201, response.text)
+            self.assertEqual(response.json()["scanned"], [2])
+            hit = client.post("/api/search", json={"question":"programming"}).json()[0]
+            self.assertEqual(hit["page"], 2)
+            self.assertTrue(hit["ocr"])
+            self.assertIn("optimization", hit["text"].lower())

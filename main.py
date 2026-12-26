@@ -27,7 +27,7 @@ def grams(text):
             for i in range(len(word))]
 
 
-def extract(name, raw):
+def extract(name, raw, *, scan=None):
     if name.lower().endswith(".pdf"):
         from pypdf import PdfReader
         pdf = PdfReader(io.BytesIO(raw))
@@ -42,7 +42,13 @@ def extract(name, raw):
         raise ValueError("Fichier PDF ou TXT attendu.")
     chars = 0
     output = []
-    for page in pages:
+    scans = 0
+    for number, page in enumerate(pages, 1):
+        if scan and name.lower().endswith(".pdf") and not tokens(page):
+            scans += 1
+            if scans > 60:
+                raise ValueError("Limite de 60 pages à reconnaître par document.")
+            page = scan(raw, number) or page
         chars += len(page)
         if chars > 3_000_000 or len(output) >= 1200:
             raise ValueError("Document trop long.")

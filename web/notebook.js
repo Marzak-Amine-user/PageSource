@@ -14,7 +14,7 @@ function pin(h) {
   }
   button.onclick=()=>{
     if(cards.has(key)) cards.delete(key);
-    else cards.set(key,{id:h.id,name:h.name,page:h.page,block:h.block,text:h.text,
+    else cards.set(key,{id:h.id,name:h.name,page:h.page,block:h.block,text:h.text,ocr:h.ocr,
       question:lastQuestion,note:"",personal:privateMode});
     refreshCards();
     sync();
