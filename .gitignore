@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+prive/
+*.db
+live.html
+*-rejets.json
+*.pdf
+private/
+local/
+.env*
+*.sqlite*
+*.db-*
+*.log
+.pytest_cache/
+.DS_Store
+dist/
