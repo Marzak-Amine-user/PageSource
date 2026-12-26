@@ -18,6 +18,13 @@ jobs:
       - run: python -m unittest -v
       - run: python evaluate.py && python build.py && node scripts/parity.js
       - run: git diff --exit-code metrics.json web/data.js
+      - name: Bundle the PDF reader on the same origin
+        run: |
+          npm install --prefix "$RUNNER_TEMP/reader" --ignore-scripts --no-audit --no-fund --omit=optional pdfjs-dist@5.4.530
+          source_dir="$RUNNER_TEMP/reader/node_modules/pdfjs-dist"
+          mkdir -p dist/vendor
+          cp "$source_dir"/build/{pdf.min.mjs,pdf.worker.min.mjs} dist/vendor/
+          cp "$source_dir/LICENSE" dist/vendor/
       - run: python scripts/browser.py
       - uses: actions/upload-artifact@v4
         if: always()

@@ -10,4 +10,4 @@ for(const [mode, report] of Object.entries(metrics)){
   }
 }
 assert.equal(retrieve("zoologie australienne","hybrid").length,0);
-console.log("Top-three rankings match Python for both methods.");
+console.log("Top-three rankings match Python for all three methods.");

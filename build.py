@@ -30,9 +30,10 @@ def build():
 
 def portable():
     html = Path("web/index.html").read_text(encoding="utf8")
+    html = html.replace("<body>", '<body data-site="static">')
     css = Path("web/style.css").read_text(encoding="utf8")
     html = html.replace('<link rel="stylesheet" href="web/style.css">', f"<style>{css}</style>")
-    for script in ("data", "retrieval", "app"):
+    for script in ("data", "retrieval", "session", "app", "notebook"):
         code = Path(f"web/{script}.js").read_text(encoding="utf8")
         html = html.replace(f'<script src="web/{script}.js"></script>', f"<script>{code}</script>")
     Path("dist").mkdir(exist_ok=True)

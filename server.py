@@ -124,7 +124,7 @@ def original(key: str):
 class Query(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     document: str | None = None
-    mode: Literal["words", "hybrid", "semantic", "reader"] = "hybrid"
+    mode: Literal["words", "hybrid", "bm25", "semantic", "reader"] = "hybrid"
 
 
 @app.post("/api/search")
@@ -139,8 +139,11 @@ def search(query: Query):
     try:
         dense = query.mode in ("semantic", "reader")
         scores = local_ai.semantic(engine, q) if dense else None
+        if query.mode == "bm25":
+            scores = engine.bm25(q)
+        cutoff = .37 if dense else (1e-8 if query.mode == "bm25" else .12)
         hits = engine.find(q, weight=0 if query.mode == "words" else .35,
-                           threshold=.37 if dense else .12, scores=scores,
+                           threshold=cutoff, scores=scores,
                            document=query.document)
         if query.mode == "reader":
             hits = local_ai.select(q, hits)

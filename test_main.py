@@ -18,3 +18,23 @@ class Retrieval(unittest.TestCase):
 
     def test_accents(self):
         self.assertEqual(self.engine.find('cle etrangere')[0][1], 'donnees.txt:1:1')
+
+
+class Ranking(unittest.TestCase):
+    def setUp(self):
+        self.engine = Search([("a:1:1", "marge critique"), ("b:2:1", "marge marge totale")])
+
+    def test_bm25(self):
+        scores = self.engine.bm25("marge totale")
+        self.assertGreater(scores[1], scores[0])
+        self.assertEqual(self.engine.find("marge totale", scores=scores)[0][1], "b:2:1")
+
+    def test_missing_query(self):
+        self.assertEqual(float(self.engine.bm25("zoologie").max()), 0)
+
+    def test_no_repetition_bonus(self):
+        self.assertTrue((self.engine.bm25("marge") == self.engine.bm25("marge marge")).all())
+
+    def test_multilingual(self):
+        engine = Search([("a", "شبكات الحاسوب"), ("b", "اللغة العربية")])
+        self.assertEqual(engine.find("شبكات")[0][1], "a")

@@ -2,9 +2,9 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;")
   .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
-const local = ["localhost","127.0.0.1"].includes(location.hostname) && location.protocol === "http:";
+const local = !inBrowser;
 const prompts = ["Comment calculer la marge totale ?", "WHERE ou HAVING ?", "Dijsktra", "Recette des crêpes"];
-const citation = h => h.name + " · p. " + h.page + " · ` " + h.block;
+const citation = h => h.name + " · p. " + h.page + " · § " + h.block;
 const quoteText = h => "« " + h.text + " »\n— " + citation(h);
 let privateMode = false, docs = [], hits = [], generation = 0, lastQuestion = "";
 let fileUrl = null;
@@ -37,6 +37,10 @@ function tab(id) {
     if (b.dataset.tab === id) b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
   }
+  if(id==="notes") {
+    $("cards").hidden=false;
+    refreshCards();
+  }
   message("");
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -52,11 +56,12 @@ function show(index) {
   document.querySelectorAll(".hit").forEach((el,i)=>el.setAttribute("aria-pressed",i===index));
   $("reader").innerHTML = `<div class="citation"><b class="tag">Extrait original</b><span>PAGE ${h.page} / ${docs.find(x=>x.id===h.id).pages}</span></div>
     <h2>${esc(h.name)}</h2><blockquote>${highlighted(h.text,lastQuestion)}</blockquote>
-    <div class="actions"><button id="copy">Copier la citation</button>
+    <div class="actions"><button id="pin"></button><button id="copy">Copier la citation</button>
     ${privateMode ? '<button id="original">Consulter le fichier</button>' :
        '<button id="browse">Feuilleter le cours</button>'}</div>
     <div id="source"></div>
     <details><summary>Comment lire ce résultat ?</summary><p>Le score mesure une similarité avec la question. Un extrait peut partager des mots sans répondre au fond. Les citations reprennent le texte extrait, avec des espaces normalisés. Le numéro désigne la page physique du PDF ou la section du texte.</p></details>`;
+  pin(h);
   $("copy").onclick = async () => {
     try {
       await navigator.clipboard.writeText(quoteText(h));
@@ -68,6 +73,10 @@ function show(index) {
       $("source").innerHTML = DEMO.rows.filter(r=>r.id===h.id).map(r =>
         `<details ${r.page===h.page?"open":""}><summary>Page ${r.page}</summary><p>${esc(r.text)}</p></details>`).join("");
     };
+  } else if (inBrowser) {
+    $("original").textContent="Voir la page";
+    $("original").onclick = ()=>previewPage(h);
+    previewPage(h);
   } else {
     $("source").innerHTML = `<details><summary>Texte complet de la page ${h.page}</summary><p>${esc(h.context)}</p></details>`;
     $("original").onclick = async () => {
@@ -112,8 +121,17 @@ $("save").onclick = () => download(new Blob([lastQuestion+"\n\n"+hits.map(quoteT
 
 async function ask() {
   const question = $("q").value.trim();
-  if (!question) return;
+  if (!question) {
+    generation++;
+    lastQuestion="";
+    hits=[];
+    results();
+    $("comparison").hidden=true;
+    return;
+  }
   const version = ++generation;
+  $("comparison").hidden=true;
+  $("comparison").replaceChildren();
   const mode = $("mode").value, document = $("document").value;
   message("");
   $("submit").disabled = true;
@@ -122,7 +140,7 @@ async function ask() {
   $("count").textContent="Recherche en cours…";
   $("submit").textContent="Recherche…";
   try {
-    const rows = privateMode ? await (await api("search","POST",
+    const rows = privateMode && local ? await (await api("search","POST",
       JSON.stringify({question,mode,document}))).json() : retrieve(question,mode,document);
     if (version!==generation) return;
     hits=rows;
@@ -142,7 +160,7 @@ $("form").onsubmit=e=>{e.preventDefault();ask();};
 $("mode").onchange=$("document").onchange=ask;
 
 function shelf() {
-  $("scope").textContent = (privateMode?"Base locale":"Démonstration")+" · "+docs.length+
+  $("scope").textContent = (privateMode?(local?"Base locale":"Session privée"):"Démonstration")+" · "+docs.length+
     " documents · "+docs.reduce((n,d)=>n+d.pages,0)+" pages";
   $("document").innerHTML = '<option value="">Tous les documents</option>'+docs.map(d=>
     `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");
@@ -151,17 +169,22 @@ function shelf() {
     <button data-filter="${d.id}">Rechercher</button>
     ${privateMode?`<button data-remove="${d.id}">Supprimer</button>`:""}</div>`).join("");
   $("importer").hidden=!privateMode;
-  $("libraryNote").textContent=privateMode ?
+  $("clear").hidden=!(inBrowser && privateMode && docs.length);
+  $("libraryNote").textContent=privateMode && inBrowser ?
+    "Lecture dans cet onglet uniquement. Aucun fichier envoyé au serveur. Vos documents disparaissent après rechargement. Les scans nécessitent un OCR." : privateMode ?
     "Stockage SQLite sur cette machine. Utilisez des documents de confiance. Les scans nécessitent un OCR préalable." :
-    "Fiches originales de démonstration. Chaque section correspond à une page. L’import de documents privés nécessite le serveur local.";
-  $("switch").textContent=privateMode?"Voir la démo":local?"Mes documents locaux":"Installer pour mes PDF ↗";
+    "Fiches originales de démonstration. Chaque section correspond à une page. Cliquez sur le bouton d’import en haut pour ouvrir votre propre bibliothèque.";
+  $("switch").textContent=privateMode?"Voir la démo":local?"Mes documents locaux":pdfAvailable?"＋ Importer mes PDF":"＋ Importer mes TXT";
 }
 async function setMode(usePrivate) {
   ++generation;
   privateMode=usePrivate;
   docs=[];
-  $("mode").innerHTML='<option value="hybrid">Hybride</option><option value="words">Mots exacts</option>'+
-    (privateMode?'<option value="semantic">Sémantique · Ollama</option><option value="reader">Sélection IA · Ollama</option>':"");
+  $("comparison").hidden=true;
+  $("comparison").replaceChildren();
+  corpus=demoCorpus;
+  $("mode").innerHTML='<option value="hybrid">Hybride</option><option value="words">Mots exacts</option><option value="bm25">BM25</option>'+
+    (privateMode && local?'<option value="semantic">Sémantique · Ollama</option><option value="reader">Sélection IA · Ollama</option>':"");
   $("examples").innerHTML = privateMode?"":prompts.map((q,i)=>`<button data-prompt="${i}">${esc(q)}</button>`).join("");
   $("q").value=privateMode?"":prompts[0];
   $("submit").disabled=false;
@@ -172,7 +195,7 @@ async function setMode(usePrivate) {
   shelf();
   tab(privateMode?"library":"search");
   try {
-    const rows=privateMode ? await (await api("documents")).json():DEMO.docs;
+    const rows=privateMode ? (local ? await (await api("documents")).json() : loadSession()) : DEMO.docs;
     if (privateMode!==usePrivate) return;
     docs=rows;
     shelf();
@@ -180,8 +203,7 @@ async function setMode(usePrivate) {
   } catch(e) { message(e.message); }
 }
 $("switch").onclick=()=>{
-  if (!local) location.href="https://github.com/Marzak-Amine-user/PageSource#installation";
-  else setMode(!privateMode);
+  setMode(!privateMode);
 };
 $("shelf").onclick=async e=>{
   const {filter,remove}=e.target.dataset;
@@ -193,7 +215,9 @@ $("shelf").onclick=async e=>{
   }
   if (remove && confirm("Supprimer cette copie locale et son index ?")) {
     try {
-      await api("documents/"+remove,"DELETE");
+      if(local) await api("documents/"+remove,"DELETE");
+      else await forgetBrowser(remove);
+      forgetCards(remove);
       if(privateMode) await setMode(true);
     } catch(err) { message(err.message); }
   }
@@ -201,19 +225,25 @@ $("shelf").onclick=async e=>{
 $("files").onchange=async e=>{
   const files=Array.from(e.target.files), errors=[];
   $("switch").disabled=e.target.disabled=true;
+  $("shelf").inert=true;
+  $("clear").disabled=true;
   let added=0;
   for (const file of files) {
     message("Import · "+file.name);
     const form=new FormData();
     form.append("file",file);
     try {
-      await api("documents","POST",form);
+      if(local) await api("documents","POST",form);
+      else await importBrowser(file);
       added++;
     } catch(err) { errors.push(file.name+" — "+err.message); }
   }
   e.target.value="";
   $("switch").disabled=e.target.disabled=false;
+  $("shelf").inert=false;
+  $("clear").disabled=false;
   await setMode(true);
+  if(added && !errors.length) {tab("search");$("q").focus();}
   message(added+" document(s) ajouté(s).\n"+errors.join("\n"));
 };
 function example(q) {
@@ -226,7 +256,7 @@ $("examples").onclick=e=>{
   if(e.target.dataset.prompt!==undefined) example(prompts[+e.target.dataset.prompt]);
 };
 $("metrics").innerHTML=Object.entries(DEMO.metrics).map(([k,r])=>
-  `<div class="metric"><span class="tag">${k==="words"?"Mots exacts":"Hybride"}</span><b>${r.top1} / ${r.n}</b>
+  `<div class="metric"><span class="tag">${k==="words"?"Mots exacts":k==="bm25"?"BM25":"Hybride"}</span><b>${r.top1} / ${r.n}</b>
   Premier passage correct<br>MRR@3 · ${r.mrr.toFixed(3)}<br>Questions hors sujet écartées · ${r.negatives-r.false_hits.length} / ${r.negatives}</div>`).join("");
 const misses=DEMO.metrics.hybrid.results.filter(r=>r.rank!==1);
 $("misses").innerHTML=misses.map((r,i)=>`<button data-miss="${i}">${esc(r.question)} ↗</button>`).join("");
@@ -236,4 +266,56 @@ $("misses").onclick=async e=>{
   $("mode").value="hybrid";
   example(misses[+e.target.dataset.miss].question);
 };
-setMode(false);
+
+$("clear").onclick=async()=>{
+  if (!inBrowser || !confirm("Retirer tous les fichiers et leurs fiches de cet onglet ?")) return;
+  for(const id of [...sessionDocs.keys()]) {
+    await forgetBrowser(id);
+    forgetCards(id);
+  }
+  await setMode(true);
+};
+
+const engines = {words:"Mots exacts",hybrid:"Hybride",bm25:"BM25"};
+$("compare").onclick=async()=>{
+  const question=$("q").value.trim();
+  if(!question) { $("q").focus(); return; }
+  const doc=$("document").value;
+  const panel=$("comparison");
+  const version=generation;
+  if (!panel.hidden && panel.dataset.query===question) {panel.hidden=true;return;}
+  panel.dataset.query=question;
+  panel.hidden=false;
+  panel.textContent="Calcul des classements…";
+  try {
+    const groups=await Promise.all(Object.entries(engines).map(async ([mode,label])=>{
+      const list=privateMode && local ? await (await api("search","POST",
+        JSON.stringify({question,mode,document:doc}))).json():retrieve(question,mode,doc);
+      return `<div><b>${label}</b>${list.length?list.slice(0,3).map((r,i)=>
+        `<button data-engine="${mode}" data-rank="${i}">${i+1}. ${esc(r.name)} · p. ${r.page}
+        <small>${esc(r.text.slice(0,75))}…</small></button>`).join(""):"<p>Aucun résultat</p>"}</div>`;
+    }));
+    if(version!==generation) return;
+    panel.innerHTML=`<p>Classements pour « ${esc(question)} ». Sélectionnez un passage pour l’afficher. Les scores des moteurs ont des échelles différentes.</p><div class="columns">${groups.join("")}</div>`;
+    panel.onclick=async e=>{
+      const button=e.target.closest("[data-engine]");
+      if(!button) return;
+      $("mode").value=button.dataset.engine;
+      $("q").value=question;
+      await ask();
+      if(hits[+button.dataset.rank]) show(+button.dataset.rank);
+    };
+  } catch(e) { if(version===generation) panel.textContent=e.message; }
+};
+$("q").addEventListener("input",()=>{$("comparison").hidden=true;});
+if (inBrowser && !pdfAvailable) $("files").accept=".txt";
+$("files").onfocus=()=>message("");
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input,textarea,select") || e.ctrlKey || e.altKey || e.metaKey)return;
+  if (e.key==="/") {
+    e.preventDefault();
+    tab("search");
+    $("q").focus();
+    $("q").select();
+  }
+});

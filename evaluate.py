@@ -47,14 +47,19 @@ UNKNOWN = ["zoologie australienne", "recette des crêpes", "orbite de Mars",
 def evaluate():
     engine = Search(passages("cours"))
     report = {}
-    for mode, weight in [("words", 0), ("hybrid", .35)]:
+    for mode, weight in [("words", 0), ("hybrid", .35), ("bm25", None)]:
+        def retrieve(q):
+            if mode == "bm25":
+                return engine.find(q, scores=engine.bm25(q), threshold=1e-8, limit=3)
+            return engine.find(q, weight, limit=3)
+
         results = []
         for question, expected in QUERIES:
-            hits = engine.find(question, weight, limit=3)
+            hits = retrieve(question)
             ids = [ref for _, ref, _ in hits]
             rank = ids.index(expected) + 1 if expected in ids else None
             results.append(dict(question=question, expected=expected, rank=rank, ids=ids))
-        errors = [q for q in UNKNOWN if engine.find(q, weight)]
+        errors = [q for q in UNKNOWN if retrieve(q)]
         report[mode] = dict(
             n=len(results), top1=sum(r["rank"] == 1 for r in results),
             top3=sum(bool(r["rank"]) for r in results),

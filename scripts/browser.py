@@ -28,9 +28,11 @@ def exercise(page, width, pdf):
         expect(el("#metrics")).to_contain_text("38 / 40")
         el("[data-tab=library]").click()
         expect(el(".book")).to_have_count(6)
+    el("[data-tab=search]").click()
     el("#switch").click()
     el("#files").set_input_files(pdf)
     expect(el("[data-filter]")).to_have_count(1)
+    el("[data-tab=library]").click()
     el("[data-filter]").click()
     el("#q").fill("ordonnancement")
     el("#submit").click()
@@ -45,6 +47,64 @@ def exercise(page, width, pdf):
     assert not errors, errors
 
 
+def hosted(page, width, pdf):
+    """Serve the exact Pages artifact, including the PDF worker."""
+    el = page.locator
+    errors, requests = [], []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("request", lambda r: requests.append((r.method, r.url)))
+    page.set_default_timeout(10000)
+    page.goto("http://127.0.0.1:8081/")
+    el("#compare").click()
+    expect(el(".columns > div")).to_have_count(3)
+    el("[data-engine=bm25]").first.click()
+    expect(el("#mode")).to_have_value("bm25")
+    el("#switch").click()
+    el("#files").set_input_files(pdf)
+    expect(el("[data-filter]")).to_have_count(1)
+    expect(el("#search")).to_be_visible()
+    el("#q").fill("ordonnancement")
+    el("#submit").click()
+    expect(el("#paper canvas")).to_have_count(1)
+    expect(el("#reader")).to_contain_text("PAGE 2 / 2")
+    el("#prev").click()
+    expect(el(".pageNav")).to_contain_text("Page 1 / 2")
+    el("#returnPage").click()
+    expect(el("#paper canvas")).to_have_count(1)
+    el("#pin").click()
+    el("[data-tab=notes]").click()
+    expect(el(".note")).to_have_count(1)
+    el("textarea").fill("Mon annotation")
+    with page.expect_download() as save:
+        el("#exportNotes").click()
+    assert "Mon annotation" in Path(save.value.path()).read_text()
+    el("#start").click()
+    expect(el("#answer")).to_be_hidden()
+    el("#reveal").click()
+    el("#known").click()
+    expect(el("#quiz")).to_contain_text("1 / 1")
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    el("[data-tab=library]").click()
+    page.once("dialog", lambda d: d.accept())
+    el("#clear").click()
+    expect(el("[data-filter]")).to_have_count(0)
+    expect(el("#badge")).to_be_empty()
+    el("#files").set_input_files({"name":"notes.txt","mimeType":"text/plain",
+                                  "buffer":b"Page une\fDocument <script>injection</script> testeur"})
+    expect(el("[data-filter]")).to_have_count(1)
+    el("#q").fill("testeur")
+    el("#submit").click()
+    expect(el("#reader")).to_contain_text("PAGE 2 / 2")
+    expect(el("#reader script")).to_have_count(0)
+    page.reload()
+    el("#switch").click()
+    expect(el("[data-filter]")).to_have_count(0)
+    assert not errors, errors
+    for method, url in requests:
+        assert method == "GET" and (url.startswith("http://127.0.0.1:8081/vendor/")
+                                    or url == "http://127.0.0.1:8081/"), (method, url)
+
+
 with tempfile.TemporaryDirectory() as tmp:
     pdf = Path(tmp, "cours.pdf")
     canvas = Canvas(str(pdf))
@@ -52,6 +112,8 @@ with tempfile.TemporaryDirectory() as tmp:
         canvas.drawString(40, 700, title)
         canvas.showPage()
     canvas.save()
+    static = subprocess.Popen([sys.executable, "-m", "http.server", "8081",
+                               "--directory", "dist", "--bind", "127.0.0.1"])
     proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "server:app"],
                             env=dict(os.environ, PS_HOME=tmp))
     try:
@@ -67,7 +129,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 page = browser.new_page(viewport={"width":width,"height":920})
                 exercise(page, width, pdf)
                 page.close()
+                page = browser.new_page(viewport={"width": width, "height": 920})
+                hosted(page, width, pdf)
+                page.close()
             browser.close()
     finally:
+        static.terminate()
+        static.wait(timeout=10)
         proc.terminate()
         proc.wait(timeout=10)

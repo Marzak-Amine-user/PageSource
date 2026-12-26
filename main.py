@@ -1,5 +1,7 @@
 """Page-aware French retrieval. Source locations are always one-based."""
 import argparse
+from collections import Counter
+from math import log
 import io
 import re
 import unicodedata
@@ -17,7 +19,7 @@ plus moins tout ses si en quoi donne exemple sans depuis calculer""".split())
 def tokens(text):
     text = unicodedata.normalize("NFKD", text.lower())
     plain = "".join(c for c in text if not unicodedata.combining(c))
-    return [w for w in re.findall("[a-z0-9]{2,}", plain) if w not in STOP]
+    return [w for w in re.findall(r"[^\W_]{2,}", plain) if w not in STOP]
 
 
 def grams(text):
@@ -80,6 +82,28 @@ class Search:
         for analyzer in (tokens, grams):
             vec = TfidfVectorizer(analyzer=analyzer, dtype=np.float32)
             self.models.append((vec, vec.fit_transform(texts)))
+
+        # Inverted postings avoid scanning every passage on each BM25 query.
+        self.postings = {}
+        self.lengths = []
+        for i, text in enumerate(texts):
+            bag = Counter(tokens(text))
+            self.lengths.append(sum(bag.values()))
+            for word, freq in bag.items():
+                self.postings.setdefault(word, []).append((i, freq))
+        self.avg_length = sum(self.lengths) / len(texts)
+
+    def bm25(self, query):
+        """Saturating term frequencies with length normalisation, k1=1.5, b=.75."""
+        n = len(self.docs)
+        scores = np.zeros(n)
+        for word in sorted(set(tokens(self.correct(query)))):
+            entries = self.postings.get(word, ())
+            idf = log((n + 1) / (len(entries) + .5))
+            for i, freq in entries:
+                norm = .25 + .75 * self.lengths[i] / self.avg_length
+                scores[i] += idf * freq * 2.5 / (freq + 1.5 * norm)
+        return scores
 
     def correct(self, query):
         """Correct one adjacent swap only if the vocabulary gives a unique match."""
