@@ -1,0 +1,9 @@
+**
+!requirements.txt
+!main.py
+!server.py
+!local_ai.py
+!web/
+!web/**
+!cours/
+!cours/*.txt

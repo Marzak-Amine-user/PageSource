@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const code = ["web/data.js","web/retrieval.js"].map(p=>fs.readFileSync(p,"utf8")).join("\n");
+const {retrieve, metrics}=vm.runInNewContext(code+"\n;({retrieve,metrics:DEMO.metrics})");
+for(const [mode, report] of Object.entries(metrics)){
+  for(const test of report.results) {
+    const ids=Array.from(retrieve(test.question,mode).slice(0,3), h=>h.id+".txt:"+h.page+":"+h.block);
+    assert.deepEqual(ids,Array.from(test.ids),test.question);
+  }
+}
+assert.equal(retrieve("zoologie australienne","hybrid").length,0);
+console.log("Top-three rankings match Python for both methods.");

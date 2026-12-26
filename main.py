@@ -1,0 +1,132 @@
+"""Page-aware French retrieval. Source locations are always one-based."""
+import argparse
+import io
+import re
+import unicodedata
+from pathlib import Path
+
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+STOP = set("""de des du le la les un une en est pour quel quelle quels quelles
+comment qui que sur et au aux avec dans ce ces entre ou on il elle se par
+pourquoi peut faire son sa sont nous explique moi sert quoi faut quand
+plus moins tout ses si en quoi donne exemple sans depuis calculer""".split())
+
+
+def tokens(text):
+    text = unicodedata.normalize("NFKD", text.lower())
+    plain = "".join(c for c in text if not unicodedata.combining(c))
+    return [w for w in re.findall("[a-z0-9]{2,}", plain) if w not in STOP]
+
+
+def grams(text):
+    return [("_" + word + "_")[i:i+3] for word in tokens(text)
+            for i in range(len(word))]
+
+
+def extract(name, raw):
+    if name.lower().endswith(".pdf"):
+        from pypdf import PdfReader
+        pdf = PdfReader(io.BytesIO(raw))
+        if pdf.is_encrypted:
+            raise ValueError("PDF protégé. Utilisez une copie déverrouillée.")
+        if len(pdf.pages) > 1200:
+            raise ValueError("Limite de 1 200 pages par fichier.")
+        pages = ((page.extract_text() or "") for page in pdf.pages)
+    elif name.lower().endswith(".txt"):
+        pages = raw.decode("utf-8-sig").split("\f")
+    else:
+        raise ValueError("Fichier PDF ou TXT attendu.")
+    chars = 0
+    output = []
+    for page in pages:
+        chars += len(page)
+        if chars > 3_000_000 or len(output) >= 1200:
+            raise ValueError("Document trop long.")
+        output.append(page.strip())
+    if not any(tokens(p) for p in output):
+        raise ValueError("Aucun texte indexable. Les scans nécessitent un OCR.")
+    return output
+
+
+def chunks(name, pages):
+    for number, page in enumerate(pages, 1):
+        block = 0
+        for paragraph in re.split(r"\n\s*\n", page):
+            words = paragraph.split()
+            for start in range(0, len(words), 90):
+                text = " ".join(words[start:start + 110])
+                if tokens(text):
+                    block += 1
+                    yield f"{name}:{number}:{block}", text
+                if start + 110 >= len(words):
+                    break
+
+
+def passages(folder):
+    for path in sorted(Path(folder).iterdir()):
+        if path.is_file() and path.suffix.lower() in {".pdf", ".txt"}:
+            yield from chunks(path.name, extract(path.name, path.read_bytes()))
+
+
+class Search:
+    def __init__(self, docs):
+        self.docs = list(docs)
+        if not self.docs:
+            raise ValueError("Aucun passage indexable.")
+        texts = [text for _, text in self.docs]
+        self.models = []
+        for analyzer in (tokens, grams):
+            vec = TfidfVectorizer(analyzer=analyzer, dtype=np.float32)
+            self.models.append((vec, vec.fit_transform(texts)))
+
+    def correct(self, query):
+        """Correct one adjacent swap only if the vocabulary gives a unique match."""
+        vocab = self.models[0][0].vocabulary_
+        words = tokens(query)
+        for pos, word in enumerate(words):
+            if word in vocab or len(word) < 6:
+                continue
+            candidates = {word[:i] + word[i:i+2][::-1] + word[i+2:]
+                          for i in range(len(word) - 1)} & vocab.keys()
+            if len(candidates) == 1:
+                words[pos] = candidates.pop()
+        return " ".join(words)
+
+    def scores(self, query, weight=0.35):
+        if weight:
+            query = self.correct(query)
+        scores = np.zeros(len(self.docs))
+        for factor, (vec, matrix) in zip((1-weight, weight), self.models):
+            if factor:
+                scores += factor * (matrix @ vec.transform([query]).T).toarray().ravel()
+        return scores
+
+    def find(self, query, weight=0.35, threshold=0.12, limit=5, document=None,
+             scores=None):
+        if scores is None:
+            scores = self.scores(query, weight)
+        hits = []
+        for i in np.argsort(-scores, kind="stable"):
+            if scores[i] < threshold:
+                break
+            ref, text = self.docs[i]
+            if document and ref.rsplit(":", 2)[0] != document:
+                continue
+            hits.append((float(scores[i]), ref, text))
+            if len(hits) == limit:
+                break
+        return hits
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("question", nargs="?", default="Comment calculer la marge totale ?")
+    parser.add_argument("--folder", default="cours")
+    args = parser.parse_args()
+    hits = Search(passages(args.folder)).find(args.question)
+    for score, source, passage in hits:
+        print(f"{source}  |  similarité {score:.3f}\n{passage}\n")
+    if not hits:
+        print("Aucun passage suffisamment proche.")

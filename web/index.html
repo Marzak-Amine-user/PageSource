@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chercher dans des cours en français, vérifier une citation et retrouver sa page.">
+  <title>PageSource · Recherche documentaire</title>
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="./" aria-label="PageSource, accueil"><svg viewBox="0 0 42 38" width="38" height="36" fill="none" aria-hidden="true"><rect x="4" y="6" width="23" height="28" rx="3" stroke="currentColor" stroke-width="2"/><rect x="12" y="2" width="24" height="29" rx="3" fill="currentColor"/><path d="M18 10H30M18 16H30M18 22H24" stroke="white" stroke-width="2.4"/><circle cx="33" cy="27" r="6" fill="#ffb356" stroke="currentColor" stroke-width="2"/><path d="M37 32L41 36" stroke="currentColor" stroke-width="2.5"/></svg>PageSource</a>
+  <nav aria-label="Espace"><button data-tab="search" aria-current="page">Recherche</button><button data-tab="library">Documents</button><button data-tab="bench">Évaluation</button></nav>
+  <a class="git" href="https://github.com/Marzak-Amine-user/PageSource">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+  <div class="meta"><span id="scope"></span><button id="switch"></button></div>
+  <div id="notice" role="status"></div>
+  <section id="search">
+    <h1>Une question, <em>sa source.</em></h1>
+    <form id="form">
+      <div class="ask"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+        <input id="q" maxlength="500" required aria-label="Votre question" placeholder="Chercher dans les documents…" autocomplete="off">
+        <button class="primary" id="submit">Rechercher <span>↵</span></button>
+      </div>
+      <div class="filters">
+        <select id="document" aria-label="Document"></select>
+        <select id="mode" aria-label="Moteur"><option value="hybrid">Hybride</option><option value="words">Mots exacts</option></select>
+        <button type="button" class="plain" id="save">Exporter les citations ↓</button>
+      </div>
+    </form>
+    <div id="examples" class="examples"></div>
+    <div class="grid" id="grid">
+      <div class="results"><div class="label" id="count" aria-live="polite"></div><div id="hits"></div></div>
+      <article id="reader" aria-label="Lecture de la source"></article>
+    </div>
+  </section>
+  <section id="library" hidden>
+    <h1>Les <em>documents.</em></h1>
+    <p id="libraryNote"></p>
+    <div id="importer" hidden><label class="primary">Importer des PDF ou TXT <input id="files" type="file" accept=".pdf,.txt" multiple></label><p>Texte sélectionnable · 20 Mio par fichier · UTF-8 pour les textes</p></div>
+    <div id="shelf"></div>
+  </section>
+  <section id="bench" hidden>
+    <h1>Mesurer la <em>pertinence.</em></h1>
+    <p>Jeu de régression public · corpus de démonstration uniquement</p>
+    <div id="metrics"></div>
+    <p>Le rang 1 indique que la première citation est celle attendue. Le MRR@3 est la moyenne des inverses des rangs, avec zéro si la cible manque parmi les trois premiers passages. Les questions ont été écrites avec le corpus sous les yeux et incluent des fautes de frappe. Elles ne mesurent pas la qualité sur des cours inconnus.</p>
+    <h2>Cas à examiner</h2><div id="misses"></div>
+  </section>
+  <footer><span>Mohammed Amine Marzak · EFREI Paris</span><a href="https://github.com/Marzak-Amine-user/PageSource#installation">Installation et méthode ↗</a></footer>
+</main>
+<script src="web/data.js"></script>
+<script src="web/retrieval.js"></script>
+<script src="web/app.js"></script>
+</body></html>
