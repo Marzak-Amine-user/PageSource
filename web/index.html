@@ -29,8 +29,10 @@
         <button type="button" id="compare">Comparer les moteurs</button><button type="button" class="plain" id="save">Exporter les citations ↓</button>
       </div>
     </form>
+    <label id="aiOption" hidden><input type="checkbox" id="synthesize"> Synthétiser avec Ollama sur cette machine</label>
     <div id="examples" class="examples"></div>
     <div id="comparison" hidden></div>
+    <div id="draft" hidden></div>
     <div class="grid" id="grid">
       <div class="results"><div class="label" id="count" aria-live="polite"></div><div id="hits"></div></div>
       <article id="reader" aria-label="Lecture de la source"></article>
@@ -54,6 +56,9 @@
     <p>Jeu de régression public · corpus de démonstration uniquement</p>
     <div id="metrics"></div>
     <p>Le rang 1 indique que la première citation est celle attendue. Le MRR@3 est la moyenne des inverses des rangs, avec zéro si la cible manque parmi les trois premiers passages. Les questions ont été écrites avec le corpus sous les yeux et incluent des fautes de frappe. Elles ne mesurent pas la qualité sur des cours inconnus.</p>
+    <h2>Quand les mots induisent en erreur</h2>
+    <p id="hardCases"></p>
+    <div id="stress"></div>
     <h2>Cas à examiner</h2><div id="misses"></div>
   </section>
   <footer><span>Mohammed Amine Marzak · EFREI Paris</span><a href="https://github.com/Marzak-Amine-user/PageSource#installation">Installation et méthode ↗</a></footer>

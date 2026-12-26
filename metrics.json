@@ -4,6 +4,19 @@
     "top1": 33,
     "top3": 34,
     "mrr": 0.8375,
+    "distractors": 10,
+    "unsupported": [
+      "Quelle année Dijkstra a-t-il publié son algorithme ?",
+      "Quelle est la complexité amortie de Kruskal avec compression de chemins ?",
+      "Quel est le port standard de DNS ?",
+      "Quelle est la taille maximale d’un datagramme UDP ?",
+      "Quel numéro de RFC définit DHCP ?",
+      "Qui a inventé le langage SQL ?",
+      "Combien de clusters K-means choisir avec la méthode du coude ?",
+      "Quel est le coût économique du retard de la tâche critique ?",
+      "Combien de pages mémoire sont installées sur mon ordinateur ?",
+      "Quel est le temps maximal de validité d’un bail DHCP ?"
+    ],
     "negatives": 10,
     "false_hits": [],
     "results": [
@@ -339,6 +352,19 @@
     "top1": 38,
     "top3": 39,
     "mrr": 0.9583,
+    "distractors": 10,
+    "unsupported": [
+      "Quelle année Dijkstra a-t-il publié son algorithme ?",
+      "Quelle est la complexité amortie de Kruskal avec compression de chemins ?",
+      "Quel est le port standard de DNS ?",
+      "Quelle est la taille maximale d’un datagramme UDP ?",
+      "Quel numéro de RFC définit DHCP ?",
+      "Qui a inventé le langage SQL ?",
+      "Combien de clusters K-means choisir avec la méthode du coude ?",
+      "Quel est le coût économique du retard de la tâche critique ?",
+      "Combien de pages mémoire sont installées sur mon ordinateur ?",
+      "Quel est le temps maximal de validité d’un bail DHCP ?"
+    ],
     "negatives": 10,
     "false_hits": [],
     "results": [
@@ -688,6 +714,19 @@
     "top1": 37,
     "top3": 39,
     "mrr": 0.9458,
+    "distractors": 10,
+    "unsupported": [
+      "Quelle année Dijkstra a-t-il publié son algorithme ?",
+      "Quelle est la complexité amortie de Kruskal avec compression de chemins ?",
+      "Quel est le port standard de DNS ?",
+      "Quelle est la taille maximale d’un datagramme UDP ?",
+      "Quel numéro de RFC définit DHCP ?",
+      "Qui a inventé le langage SQL ?",
+      "Combien de clusters K-means choisir avec la méthode du coude ?",
+      "Quel est le coût économique du retard de la tâche critique ?",
+      "Combien de pages mémoire sont installées sur mon ordinateur ?",
+      "Quel est le temps maximal de validité d’un bail DHCP ?"
+    ],
     "negatives": 10,
     "false_hits": [],
     "results": [

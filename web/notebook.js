@@ -47,7 +47,10 @@ $("cards").onclick=e=>{
   if(!e.target.dataset.drop)return;
   cards.delete(e.target.dataset.drop);
   refreshCards();
-  if($("pin")) $("pin").textContent="＋ Ajouter au carnet";
+  if($("pin") && $("reader").dataset.card===e.target.dataset.drop) {
+    $("pin").textContent="＋ Ajouter au carnet";
+    $("pin").setAttribute("aria-pressed","false");
+  }
 };
 $("exportNotes").onclick=()=>{
   const text=Array.from(cards.values(),(c,i)=>

@@ -23,7 +23,7 @@ import local_ai
 ROOT = Path(os.getenv("PS_HOME", "private"))
 LOCK = RLock()
 MAX = 20 * 1024 * 1024
-app = FastAPI(title="PageSource", version="1.0")
+app = FastAPI(title="PageSource", version="2.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 
 
@@ -156,6 +156,17 @@ def search(query: Query):
         output.append(dict(id=key, name=name, page=int(page), block=int(block),
                            text=text, score=round(score, 5), context=pages[int(page)-1]))
     return output
+
+
+@app.post("/api/answer")
+def answer(query: Query):
+    """Optional grounded synthesis with server-checked source spans."""
+    sources = search(query)
+    try:
+        claims = local_ai.synthesize(query.question.strip(), sources)
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(503, "Synthèse indisponible. Vérifiez le modèle Ollama local.") from exc
+    return dict(sources=sources, claims=claims, abstained=not claims)
 
 
 @app.get("/")

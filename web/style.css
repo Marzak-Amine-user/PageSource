@@ -132,3 +132,24 @@ textarea{display:block;resize:vertical;min-height:84px;font:inherit;width:100%;p
   .actions button,.pageNav button{padding:9px}
   #examples{gap:6px}
 }
+#draft{background:#fff;border:1px solid var(--line);border-left:4px solid #197966;border-radius:12px;padding:20px;margin-top:18px;overflow-wrap:anywhere}
+#draft p{margin:12px 0}
+#draft q{display:block;color:var(--muted);font:18px/1.6 Georgia,serif}
+#draft button{font-size:12px;padding:5px 8px;color:var(--blue);margin-top:8px;white-space:normal;overflow-wrap:anywhere}
+#aiOption{font-size:14px;color:var(--muted)}
+#stress{margin:15px 0}
+#stress button{margin:0 6px 6px 0;text-align:left}
+.coverage{font-size:13px;border-left:3px solid #d39233;background:#fff6e6;color:#60420d;margin-bottom:16px;padding:12px;line-height:1.55}
+.coverage p{margin-top:5px}
+#reader blockquote,#paper,details p,.hit p,.note p{unicode-bidi:plaintext}
+#stress{max-height:200px;overflow:auto}
+#stress button{font-size:13px}
+#metrics .metric{position:relative;overflow:hidden}
+.metric .barTrack{height:7px;background:#edf0fd;border-radius:4px;margin:12px 0}
+.metric .barTrack span{display:block;height:100%;border-radius:4px;background:var(--blue)}
+#bench .metric:nth-child(2) .barTrack span{background:#15866c}
+@media print{
+  header,footer,.meta,#notice,#notes .actions,#notes .citation button{display:none!important}
+  #cards{display:block}
+  #cards article{break-inside:avoid;margin-bottom:16px}
+}

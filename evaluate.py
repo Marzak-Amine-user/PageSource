@@ -1,7 +1,7 @@
 """Small public regression set. No tuning or claim of held-out generalisation."""
 import json
 from pathlib import Path
-from main import Search, passages
+from main import Search, extract, chunks
 
 CASES = {
     "graphes": [
@@ -44,8 +44,27 @@ UNKNOWN = ["zoologie australienne", "recette des crêpes", "orbite de Mars",
            "comment construire une maison"]
 
 
+# Questions with overlapping vocabulary but no direct answer in the corpus.
+DISTRACTORS = [
+    "Quelle année Dijkstra a-t-il publié son algorithme ?",
+    "Quelle est la complexité amortie de Kruskal avec compression de chemins ?",
+    "Quel est le port standard de DNS ?",
+    "Quelle est la taille maximale d’un datagramme UDP ?",
+    "Quel numéro de RFC définit DHCP ?",
+    "Qui a inventé le langage SQL ?",
+    "Combien de clusters K-means choisir avec la méthode du coude ?",
+    "Quel est le coût économique du retard de la tâche critique ?",
+    "Combien de pages mémoire sont installées sur mon ordinateur ?",
+    "Quel est le temps maximal de validité d’un bail DHCP ?",
+]
+
+
 def evaluate():
-    engine = Search(passages("cours"))
+    def public_examples():
+        for key in sorted(CASES):
+            path = Path("cours", key + ".txt")
+            yield from chunks(path.name, extract(path.name, path.read_bytes()))
+    engine = Search(public_examples())
     report = {}
     for mode, weight in [("words", 0), ("hybrid", .35), ("bm25", None)]:
         def retrieve(q):
@@ -64,6 +83,8 @@ def evaluate():
             n=len(results), top1=sum(r["rank"] == 1 for r in results),
             top3=sum(bool(r["rank"]) for r in results),
             mrr=round(sum(1/r["rank"] for r in results if r["rank"]) / len(results), 4),
+            distractors=len(DISTRACTORS),
+            unsupported=[q for q in DISTRACTORS if retrieve(q)],
             negatives=len(UNKNOWN), false_hits=errors, results=results,
         )
     return report

@@ -52,16 +52,18 @@ function highlighted(text,q) {
 }
 function show(index) {
   const h = hits[index];
+  readerVersion++;
   clearFile();
   document.querySelectorAll(".hit").forEach((el,i)=>el.setAttribute("aria-pressed",i===index));
   $("reader").innerHTML = `<div class="citation"><b class="tag">Extrait original</b><span>PAGE ${h.page} / ${docs.find(x=>x.id===h.id).pages}</span></div>
     <h2>${esc(h.name)}</h2><blockquote>${highlighted(h.text,lastQuestion)}</blockquote>
-    <div class="actions"><button id="pin"></button><button id="copy">Copier la citation</button>
+    ${coverage(h)}<div class="actions"><button id="pin"></button><button id="copy">Copier la citation</button>
     ${privateMode ? '<button id="original">Consulter le fichier</button>' :
        '<button id="browse">Feuilleter le cours</button>'}</div>
     <div id="source"></div>
     <details><summary>Comment lire ce résultat ?</summary><p>Le score mesure une similarité avec la question. Un extrait peut partager des mots sans répondre au fond. Les citations reprennent le texte extrait, avec des espaces normalisés. Le numéro désigne la page physique du PDF ou la section du texte.</p></details>`;
   pin(h);
+  $("reader").dataset.card=cardKey(h);
   $("copy").onclick = async () => {
     try {
       await navigator.clipboard.writeText(quoteText(h));
@@ -79,12 +81,13 @@ function show(index) {
     previewPage(h);
   } else {
     $("source").innerHTML = `<details><summary>Texte complet de la page ${h.page}</summary><p>${esc(h.context)}</p></details>`;
-    $("original").onclick = async () => {
+    $("original").onclick = async event => {
+      const target=event.currentTarget;
       const version = generation;
       try {
         const response = await api("documents/"+h.id);
         const blob = await response.blob();
-        if (version!==generation || hits[index]!==h || $("original")?.disabled) return;
+        if (version!==generation || hits[index]!==h || !$("original") || $("original")!==target) return;
         clearFile();
         fileUrl = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -120,9 +123,14 @@ $("save").onclick = () => download(new Blob([lastQuestion+"\n\n"+hits.map(quoteT
   {type:"text/plain;charset=utf-8"}),"citations.txt");
 
 async function ask() {
+  $("draft").hidden=true;
+  $("draft").replaceChildren();
   const question = $("q").value.trim();
   if (!question) {
     generation++;
+    $("grid").hidden=false;
+    $("submit").disabled=false;
+    $("submit").textContent="Rechercher";
     lastQuestion="";
     hits=[];
     results();
@@ -130,8 +138,12 @@ async function ask() {
     return;
   }
   const version = ++generation;
+  readerVersion++;
+  clearFile();
   $("comparison").hidden=true;
   $("comparison").replaceChildren();
+  $("comparison").onclick=null;
+  delete $("comparison").dataset.query;
   const mode = $("mode").value, document = $("document").value;
   message("");
   $("submit").disabled = true;
@@ -140,12 +152,15 @@ async function ask() {
   $("count").textContent="Recherche en cours…";
   $("submit").textContent="Recherche…";
   try {
-    const rows = privateMode && local ? await (await api("search","POST",
+    const useAI=privateMode && local && $("synthesize").checked;
+    const payload = privateMode && local ? await (await api(useAI?"answer":"search","POST",
       JSON.stringify({question,mode,document}))).json() : retrieve(question,mode,document);
+    const rows=useAI ? payload.sources : payload;
     if (version!==generation) return;
     hits=rows;
     lastQuestion=question;
     results();
+    if(useAI) renderDraft(payload.claims);
     $("grid").hidden=false;
   } catch(e) {
     if (version===generation) message(e.message);
@@ -179,12 +194,19 @@ function shelf() {
 async function setMode(usePrivate) {
   ++generation;
   privateMode=usePrivate;
+  $("aiOption").hidden=!(local && privateMode);
+  $("synthesize").checked=false;
+  $("draft").hidden=true;
+  $("draft").replaceChildren();
   docs=[];
   $("comparison").hidden=true;
   $("comparison").replaceChildren();
+  $("comparison").onclick=null;
+  delete $("comparison").dataset.query;
   corpus=demoCorpus;
   $("mode").innerHTML='<option value="hybrid">Hybride</option><option value="words">Mots exacts</option><option value="bm25">BM25</option>'+
     (privateMode && local?'<option value="semantic">Sémantique · Ollama</option><option value="reader">Sélection IA · Ollama</option>':"");
+  $("files").accept=inBrowser && !pdfAvailable?".txt":".pdf,.txt";
   $("examples").innerHTML = privateMode?"":prompts.map((q,i)=>`<button data-prompt="${i}">${esc(q)}</button>`).join("");
   $("q").value=privateMode?"":prompts[0];
   $("submit").disabled=false;
@@ -225,6 +247,8 @@ $("shelf").onclick=async e=>{
 $("files").onchange=async e=>{
   const files=Array.from(e.target.files), errors=[];
   $("switch").disabled=e.target.disabled=true;
+  document.querySelector("nav").inert=true;
+  $("importer").setAttribute("aria-busy","true");
   $("shelf").inert=true;
   $("clear").disabled=true;
   let added=0;
@@ -240,6 +264,8 @@ $("files").onchange=async e=>{
   }
   e.target.value="";
   $("switch").disabled=e.target.disabled=false;
+  document.querySelector("nav").inert=false;
+  $("importer").removeAttribute("aria-busy");
   $("shelf").inert=false;
   $("clear").disabled=false;
   await setMode(true);
@@ -257,7 +283,7 @@ $("examples").onclick=e=>{
 };
 $("metrics").innerHTML=Object.entries(DEMO.metrics).map(([k,r])=>
   `<div class="metric"><span class="tag">${k==="words"?"Mots exacts":k==="bm25"?"BM25":"Hybride"}</span><b>${r.top1} / ${r.n}</b>
-  Premier passage correct<br>MRR@3 · ${r.mrr.toFixed(3)}<br>Questions hors sujet écartées · ${r.negatives-r.false_hits.length} / ${r.negatives}</div>`).join("");
+  <div class="barTrack"><span style="width:${100*r.top1/r.n}%"></span></div>Premier passage correct<br>MRR@3 · ${r.mrr.toFixed(3)}<br>Questions hors sujet écartées · ${r.negatives-r.false_hits.length} / ${r.negatives}</div>`).join("");
 const misses=DEMO.metrics.hybrid.results.filter(r=>r.rank!==1);
 $("misses").innerHTML=misses.map((r,i)=>`<button data-miss="${i}">${esc(r.question)} ↗</button>`).join("");
 $("misses").onclick=async e=>{
@@ -311,7 +337,7 @@ $("q").addEventListener("input",()=>{$("comparison").hidden=true;});
 if (inBrowser && !pdfAvailable) $("files").accept=".txt";
 $("files").onfocus=()=>message("");
 document.addEventListener("keydown",e=>{
-  if(e.target.matches("input,textarea,select") || e.ctrlKey || e.altKey || e.metaKey)return;
+  if($("files").disabled || e.target.matches("input,textarea,select") || e.ctrlKey || e.altKey || e.metaKey)return;
   if (e.key==="/") {
     e.preventDefault();
     tab("search");
@@ -319,3 +345,51 @@ document.addEventListener("keydown",e=>{
     $("q").select();
   }
 });
+
+function renderDraft(claims) {
+  const box=$("draft");
+  box.hidden=false;
+  box.innerHTML='<span class="tag">Synthèse IA locale · à vérifier</span>';
+  if (!claims.length) {
+    box.insertAdjacentHTML("beforeend","<p>Aucune synthèse suffisamment sourcée. Consultez les extraits ci-dessous.</p>");
+    return;
+  }
+  for(const item of claims){
+    const source=hits[item.source-1];
+    const section=document.createElement("section");
+    const explanation=document.createElement("p");
+    explanation.textContent=item.statement;
+    const excerpt=document.createElement("q");
+    excerpt.textContent=item.quote;
+    const link=document.createElement("button");
+    link.textContent=citation(source);
+    link.onclick=()=>{show(item.source-1);$("reader").scrollIntoView();};
+    section.append(explanation,excerpt,link);
+    box.append(section);
+  }
+  box.insertAdjacentHTML("beforeend","<p class='sub'>Les citations sont contrôlées mot pour mot. Vérifiez le raisonnement avec les pages indiquées.</p>");
+}
+
+const stress=DEMO.metrics.hybrid.unsupported;
+$("hardCases").textContent=stress.length+" questions sur "+DEMO.metrics.hybrid.distractors+
+  " sans réponse mais proches des cours ont fait remonter un passage en mode hybride. Un résultat pertinent pour le thème peut omettre le fait demandé. Essayez ces exemples.";
+for(const q of stress) {
+  const b=document.createElement("button");
+  b.textContent=q;
+  b.onclick=async()=>{
+    if(privateMode) await setMode(false);
+    $("mode").value="hybrid";
+    example(q);
+  };
+  $("stress").append(b);
+}
+
+function coverage(h) {
+  const terms=[...new Set(words(lastQuestion))];
+  const present=new Set(words(h.text));
+  const missing=terms.filter(t=>!present.has(t));
+  if(!missing.length || !terms.length) return "";
+  return '<div class="coverage"><b>Mots absents de l’extrait</b> · '+
+    esc(missing.slice(0,8).join(", "))+(missing.length>8?"…":"")+
+    '<p>Vérifiez que la page répond bien à la question. Les variantes et synonymes peuvent aussi expliquer cet écart.</p></div>';
+}

@@ -11,3 +11,6 @@ for(const [mode, report] of Object.entries(metrics)){
 }
 assert.equal(retrieve("zoologie australienne","hybrid").length,0);
 console.log("Top-three rankings match Python for all three methods.");
+for(const [mode,report] of Object.entries(metrics)){
+  for(const q of report.unsupported) assert.ok(retrieve(q,mode).length>0);
+}

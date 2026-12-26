@@ -146,3 +146,40 @@ class Models(unittest.TestCase):
     def test_pages_cap(self):
         with self.assertRaises(ValueError):
             extract("big.txt", b"page\f"*1200)
+
+
+class Synthesis(unittest.TestCase):
+    sources = [{"text": "Une transaction regroupe plusieurs opérations."}]
+    good = dict(statement="Les opérations sont regroupées.", source=1,
+                quote="Une transaction regroupe plusieurs opérations.")
+
+    def check_claims(self, claims):
+        mock = dict(response=json.dumps(dict(claims=claims)))
+        with patch("local_ai.call", return_value=mock):
+            return local_ai.synthesize("transaction", self.sources)
+
+    def test_exact_quote(self):
+        self.assertEqual(self.check_claims([self.good]), [self.good])
+
+    def test_partial_draft_rejected(self):
+        for bad in (dict(quote="Une transaction détruit plusieurs opérations."),
+                    dict(source=2), dict(source=True), dict(quote="transaction"),
+                    dict(statement=""), dict(statement="x"*501)):
+            self.assertEqual(self.check_claims([self.good, self.good | bad]), [])
+
+    def test_empty_draft(self):
+        self.assertEqual(self.check_claims([]), [])
+
+    def test_without_evidence_no_model_call(self):
+        with patch("local_ai.call") as generate:
+            self.assertEqual(local_ai.synthesize("test", []), [])
+            generate.assert_not_called()
+
+    def test_api_citations(self):
+        mock = dict(response=json.dumps(dict(claims=[self.good])))
+        with TestClient(server.app,headers={"X-PageSource":"1"}) as client, \
+                patch("server.search",return_value=self.sources), patch("local_ai.call",return_value=mock):
+            res = client.post("/api/answer",json={"question":"Que fait une transaction ?"})
+            self.assertEqual(res.status_code, 200)
+            self.assertFalse(res.json()["abstained"])
+            self.assertEqual(res.json()["claims"][0], self.good)
