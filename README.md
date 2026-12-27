@@ -9,7 +9,7 @@ Comment calculer la marge totale d’une tâche ? PageSource retrouve le paragra
 
 1. Ouvrir [PageSource](https://marzak-amine-user.github.io/PageSource/) et choisir **Importer mes PDF**. Sélectionner un PDF avec du texte ou un fichier TXT UTF-8. Il est aussi possible de commencer avec les six fiches de démonstration.
 2. Saisir une question. **Comparer les moteurs** affiche les trois classements. Sélectionner un passage ouvre sa page dans le lecteur. Les flèches permettent de lire le contexte.
-3. Ajouter une citation au **Carnet**, rédiger sa propre note et utiliser **Réviser mes fiches** pour masquer la réponse. Exporter le carnet avant de recharger la page.
+3. Ajouter une citation au **Carnet**, rédiger sa propre note et utiliser **Réviser mes fiches** pour masquer la réponse. Avec **À revoir**, reprendre uniquement les cartes manquées. La sauvegarde JSON (version 1, 5 Mio et 1 000 fiches maximum) permet de réimporter les fiches dans un autre onglet. Le fichier contient les extraits et annotations en clair, sans les PDF. Un carnet invalide est refusé en entier. Les doublons conservent la note locale. Exporter le carnet avant de recharger la page.
 
 ![Résultats de recherche sur les 40 questions de régression](ranking.svg)
 
@@ -95,6 +95,18 @@ Cette vérification établit la provenance de la citation, sans prouver que le r
 | Hybride | 38/40 | 39/40 | 0,9583 | 10/10 |
 
 **Test complémentaire sur dix questions sans réponse mais proches du cours.** Les trois moteurs renvoient un passage dans les dix cas. Par exemple, la fiche DNS explique la résolution des noms mais ne précise pas le numéro du port. Ce test montre pourquoi on doit distinguer une correspondance lexicale d’une réponse étayée. Le lecteur signale les termes absents et l’onglet Évaluation permet de rejouer ces questions.
+
+### Filtrer sur tous les mots clés
+
+Essayez « Quel est le port standard de DNS ? », puis cochez **Tous les mots clés**. Le filtre exige que chaque terme significatif figure dans le même extrait après normalisation et correction éventuelle. Le moteur intersecte les listes de passages avant de retenir les premiers résultats. L’API accepte `"strict": true` sur `/api/search` et `/api/answer`.
+
+| Moteur filtré | Rang 1 | Rang ≤ 3 | Questions pièges sans résultat |
+|---|---:|---:|---:|
+| Mots exacts | 22/40 | 22/40 | 10/10 |
+| BM25 | 26/40 | 26/40 | 10/10 |
+| Hybride | 26/40 | 26/40 | 10/10 |
+
+Le filtre est désactivé par défaut. Il élimine aussi les paraphrases utiles. La présence de tous les mots ne garantit pas que le passage réponde à la question.
 
 Les questions ont été écrites à partir des fiches de démonstration. Quatre inversions de lettres favorisent explicitement le correcteur. Le test ne mesure ni les performances sur un corpus indépendant ni les capacités des modèles Ollama. La requête « comment détecter un circuit de coût inférieur à zéro » illustre la difficulté des paraphrases sans vocabulaire commun. Les échecs peuvent être rejoués dans **Évaluation**.
 

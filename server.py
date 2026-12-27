@@ -140,6 +140,7 @@ def original(key: str):
 class Query(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     document: str | None = None
+    strict: bool = False
     mode: Literal["words", "hybrid", "bm25", "semantic", "reader"] = "hybrid"
 
 
@@ -160,7 +161,7 @@ def search(query: Query):
         cutoff = .37 if dense else (1e-8 if query.mode == "bm25" else .12)
         hits = engine.find(q, weight=0 if query.mode == "words" else .35,
                            threshold=cutoff, scores=scores,
-                           document=query.document)
+                           document=query.document, strict=query.strict)
         if query.mode == "reader":
             hits = local_ai.select(q, hits)
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:

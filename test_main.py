@@ -41,6 +41,18 @@ class Ranking(unittest.TestCase):
 
 
 class PublicBuild(unittest.TestCase):
+    def test_filter_benchmark(self):
+        from evaluate import evaluate
+
+        report = evaluate()
+        for mode, expected in (("words", 22), ("bm25", 26), ("hybrid", 26)):
+            with self.subTest(mode=mode):
+                result = report[mode]
+                self.assertEqual(result["strict"]["unsupported"], [])
+                self.assertEqual(result["strict"]["false_hits"], [])
+                self.assertEqual(result["strict"]["top1"], expected)
+                self.assertEqual(len(result["unsupported"]), 10)
+
     def test_only_explicit_examples(self):
         import json
         from pathlib import Path

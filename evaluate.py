@@ -67,22 +67,30 @@ def evaluate():
     engine = Search(public_examples())
     report = {}
     for mode, weight in [("words", 0), ("hybrid", .35), ("bm25", None)]:
-        def retrieve(q):
+        def retrieve(q, strict=False):
             if mode == "bm25":
-                return engine.find(q, scores=engine.bm25(q), threshold=1e-8, limit=3)
-            return engine.find(q, weight, limit=3)
+                return engine.find(q, scores=engine.bm25(q), threshold=1e-8, limit=3, strict=strict)
+            return engine.find(q, weight, limit=3, strict=strict)
 
         results = []
         for question, expected in QUERIES:
             hits = retrieve(question)
             ids = [ref for _, ref, _ in hits]
             rank = ids.index(expected) + 1 if expected in ids else None
-            results.append(dict(question=question, expected=expected, rank=rank, ids=ids))
+            strict_ids = [ref for _, ref, _ in retrieve(question, True)]
+            results.append(dict(question=question, expected=expected, rank=rank,
+                                ids=ids, strict_ids=strict_ids))
         errors = [q for q in UNKNOWN if retrieve(q)]
         report[mode] = dict(
             n=len(results), top1=sum(r["rank"] == 1 for r in results),
             top3=sum(bool(r["rank"]) for r in results),
             mrr=round(sum(1/r["rank"] for r in results if r["rank"]) / len(results), 4),
+            strict=dict(
+                top1=sum(r["strict_ids"][:1] == [r["expected"]] for r in results),
+                top3=sum(r["expected"] in r["strict_ids"] for r in results),
+                unsupported=[q for q in DISTRACTORS if retrieve(q, True)],
+                false_hits=[q for q in UNKNOWN if retrieve(q, True)],
+            ),
             distractors=len(DISTRACTORS),
             unsupported=[q for q in DISTRACTORS if retrieve(q)],
             negatives=len(UNKNOWN), false_hits=errors, results=results,

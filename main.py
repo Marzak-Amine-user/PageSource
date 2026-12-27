@@ -134,13 +134,28 @@ class Search:
         return scores
 
     def find(self, query, weight=0.35, threshold=0.12, limit=5, document=None,
-             scores=None):
+             scores=None, strict=False):
+        allowed = None
+        if strict:
+            terms = set(tokens(self.correct(query) if weight else query))
+            if not terms or not terms.issubset(self.postings):
+                return []
+            for term in sorted(terms, key=lambda t: len(self.postings[t])):
+                rows = (i for i, _ in self.postings[term])
+                if allowed is None:
+                    allowed = set(rows)
+                else:
+                    allowed.intersection_update(rows)
+                if not allowed:
+                    return []
         if scores is None:
             scores = self.scores(query, weight)
         hits = []
         for i in np.argsort(-scores, kind="stable"):
             if scores[i] < threshold:
                 break
+            if allowed is not None and i not in allowed:
+                continue
             ref, text = self.docs[i]
             if document and ref.rsplit(":", 2)[0] != document:
                 continue

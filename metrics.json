@@ -4,6 +4,12 @@
     "top1": 33,
     "top3": 34,
     "mrr": 0.8375,
+    "strict": {
+      "top1": 22,
+      "top3": 22,
+      "unsupported": [],
+      "false_hits": []
+    },
     "distractors": 10,
     "unsupported": [
       "Quelle année Dijkstra a-t-il publié son algorithme ?",
@@ -26,6 +32,9 @@
         "rank": 1,
         "ids": [
           "graphes.txt:1:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:1:1"
         ]
       },
       {
@@ -35,6 +44,9 @@
         "ids": [
           "graphes.txt:2:1",
           "graphes.txt:5:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:2:1"
         ]
       },
       {
@@ -43,7 +55,8 @@
         "rank": 1,
         "ids": [
           "graphes.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "ordonner les sommets sans arc entrant",
@@ -52,13 +65,17 @@
         "ids": [
           "graphes.txt:4:1",
           "graphes.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "Kruskal",
         "expected": "graphes.txt:5:1",
         "rank": 1,
         "ids": [
+          "graphes.txt:5:1"
+        ],
+        "strict_ids": [
           "graphes.txt:5:1"
         ]
       },
@@ -68,6 +85,9 @@
         "rank": 1,
         "ids": [
           "graphes.txt:6:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:6:1"
         ]
       },
       {
@@ -75,6 +95,9 @@
         "expected": "donnees.txt:1:1",
         "rank": 1,
         "ids": [
+          "donnees.txt:1:1"
+        ],
+        "strict_ids": [
           "donnees.txt:1:1"
         ]
       },
@@ -85,7 +108,8 @@
         "ids": [
           "donnees.txt:2:1",
           "apprentissage.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "fuite lors de la normalisation",
@@ -93,7 +117,8 @@
         "rank": 1,
         "ids": [
           "donnees.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "conserver toutes les lignes de gauche",
@@ -102,6 +127,9 @@
         "ids": [
           "donnees.txt:4:1",
           "donnees.txt:2:1"
+        ],
+        "strict_ids": [
+          "donnees.txt:4:1"
         ]
       },
       {
@@ -109,6 +137,9 @@
         "expected": "donnees.txt:5:1",
         "rank": 1,
         "ids": [
+          "donnees.txt:5:1"
+        ],
+        "strict_ids": [
           "donnees.txt:5:1"
         ]
       },
@@ -118,7 +149,8 @@
         "rank": 1,
         "ids": [
           "donnees.txt:6:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "vrais positifs et rappel",
@@ -127,6 +159,9 @@
         "ids": [
           "apprentissage.txt:1:1",
           "graphes.txt:1:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:1:1"
         ]
       },
       {
@@ -135,6 +170,9 @@
         "rank": 1,
         "ids": [
           "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:2:1"
         ]
       },
       {
@@ -142,6 +180,9 @@
         "expected": "apprentissage.txt:3:1",
         "rank": 1,
         "ids": [
+          "apprentissage.txt:3:1"
+        ],
+        "strict_ids": [
           "apprentissage.txt:3:1"
         ]
       },
@@ -152,6 +193,9 @@
         "ids": [
           "apprentissage.txt:4:1",
           "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:4:1"
         ]
       },
       {
@@ -161,6 +205,9 @@
         "ids": [
           "apprentissage.txt:5:1",
           "donnees.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:5:1"
         ]
       },
       {
@@ -168,6 +215,9 @@
         "expected": "apprentissage.txt:6:1",
         "rank": 1,
         "ids": [
+          "apprentissage.txt:6:1"
+        ],
+        "strict_ids": [
           "apprentissage.txt:6:1"
         ]
       },
@@ -177,6 +227,9 @@
         "rank": 1,
         "ids": [
           "reseaux.txt:1:1"
+        ],
+        "strict_ids": [
+          "reseaux.txt:1:1"
         ]
       },
       {
@@ -184,6 +237,9 @@
         "expected": "reseaux.txt:2:1",
         "rank": 1,
         "ids": [
+          "reseaux.txt:2:1"
+        ],
+        "strict_ids": [
           "reseaux.txt:2:1"
         ]
       },
@@ -194,13 +250,17 @@
         "ids": [
           "reseaux.txt:3:1",
           "reseaux.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "bail DHCP",
         "expected": "reseaux.txt:4:1",
         "rank": 1,
         "ids": [
+          "reseaux.txt:4:1"
+        ],
+        "strict_ids": [
           "reseaux.txt:4:1"
         ]
       },
@@ -211,6 +271,9 @@
         "ids": [
           "reseaux.txt:5:1",
           "donnees.txt:4:1"
+        ],
+        "strict_ids": [
+          "reseaux.txt:5:1"
         ]
       },
       {
@@ -218,6 +281,9 @@
         "expected": "systemes.txt:1:1",
         "rank": 1,
         "ids": [
+          "systemes.txt:1:1"
+        ],
+        "strict_ids": [
           "systemes.txt:1:1"
         ]
       },
@@ -227,13 +293,17 @@
         "rank": 1,
         "ids": [
           "systemes.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "défaut de page",
         "expected": "systemes.txt:3:1",
         "rank": 1,
         "ids": [
+          "systemes.txt:3:1"
+        ],
+        "strict_ids": [
           "systemes.txt:3:1"
         ]
       },
@@ -243,7 +313,8 @@
         "rank": 1,
         "ids": [
           "systemes.txt:4:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "relier deux commandes Linux",
@@ -251,7 +322,8 @@
         "rank": 1,
         "ids": [
           "systemes.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "éviter le cyclage du simplexe",
@@ -260,13 +332,17 @@
         "ids": [
           "optimisation.txt:1:1",
           "systemes.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "coin nord ouest",
         "expected": "optimisation.txt:2:1",
         "rank": 1,
         "ids": [
+          "optimisation.txt:2:1"
+        ],
+        "strict_ids": [
           "optimisation.txt:2:1"
         ]
       },
@@ -277,13 +353,17 @@
         "ids": [
           "reseaux.txt:4:1",
           "optimisation.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "affectation bipartite",
         "expected": "optimisation.txt:4:1",
         "rank": 1,
         "ids": [
+          "optimisation.txt:4:1"
+        ],
+        "strict_ids": [
           "optimisation.txt:4:1"
         ]
       },
@@ -293,31 +373,38 @@
         "rank": 1,
         "ids": [
           "optimisation.txt:5:1"
+        ],
+        "strict_ids": [
+          "optimisation.txt:5:1"
         ]
       },
       {
         "question": "dijsktra",
         "expected": "graphes.txt:1:1",
         "rank": null,
-        "ids": []
+        "ids": [],
+        "strict_ids": []
       },
       {
         "question": "trasnaction",
         "expected": "donnees.txt:6:1",
         "rank": null,
-        "ids": []
+        "ids": [],
+        "strict_ids": []
       },
       {
         "question": "paginaiton",
         "expected": "systemes.txt:3:1",
         "rank": null,
-        "ids": []
+        "ids": [],
+        "strict_ids": []
       },
       {
         "question": "krsukal",
         "expected": "graphes.txt:5:1",
         "rank": null,
-        "ids": []
+        "ids": [],
+        "strict_ids": []
       },
       {
         "question": "éliminer les doublons adjacents",
@@ -325,7 +412,8 @@
         "rank": 1,
         "ids": [
           "systemes.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "apprendre des exemples par cœur",
@@ -334,7 +422,8 @@
         "ids": [
           "donnees.txt:3:1",
           "apprentissage.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "comment détecter un circuit de coût inférieur à zéro",
@@ -343,7 +432,8 @@
         "ids": [
           "optimisation.txt:4:1",
           "optimisation.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       }
     ]
   },
@@ -352,6 +442,12 @@
     "top1": 38,
     "top3": 39,
     "mrr": 0.9583,
+    "strict": {
+      "top1": 26,
+      "top3": 26,
+      "unsupported": [],
+      "false_hits": []
+    },
     "distractors": 10,
     "unsupported": [
       "Quelle année Dijkstra a-t-il publié son algorithme ?",
@@ -375,6 +471,9 @@
         "ids": [
           "graphes.txt:1:1",
           "optimisation.txt:4:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:1:1"
         ]
       },
       {
@@ -384,6 +483,9 @@
         "ids": [
           "graphes.txt:2:1",
           "graphes.txt:5:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:2:1"
         ]
       },
       {
@@ -392,7 +494,8 @@
         "rank": 1,
         "ids": [
           "graphes.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "ordonner les sommets sans arc entrant",
@@ -401,13 +504,17 @@
         "ids": [
           "graphes.txt:4:1",
           "graphes.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "Kruskal",
         "expected": "graphes.txt:5:1",
         "rank": 1,
         "ids": [
+          "graphes.txt:5:1"
+        ],
+        "strict_ids": [
           "graphes.txt:5:1"
         ]
       },
@@ -417,6 +524,9 @@
         "rank": 1,
         "ids": [
           "graphes.txt:6:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:6:1"
         ]
       },
       {
@@ -424,6 +534,9 @@
         "expected": "donnees.txt:1:1",
         "rank": 1,
         "ids": [
+          "donnees.txt:1:1"
+        ],
+        "strict_ids": [
           "donnees.txt:1:1"
         ]
       },
@@ -434,7 +547,8 @@
         "ids": [
           "donnees.txt:2:1",
           "apprentissage.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "fuite lors de la normalisation",
@@ -442,7 +556,8 @@
         "rank": 1,
         "ids": [
           "donnees.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "conserver toutes les lignes de gauche",
@@ -451,6 +566,9 @@
         "ids": [
           "donnees.txt:4:1",
           "donnees.txt:2:1"
+        ],
+        "strict_ids": [
+          "donnees.txt:4:1"
         ]
       },
       {
@@ -458,6 +576,9 @@
         "expected": "donnees.txt:5:1",
         "rank": 1,
         "ids": [
+          "donnees.txt:5:1"
+        ],
+        "strict_ids": [
           "donnees.txt:5:1"
         ]
       },
@@ -467,7 +588,8 @@
         "rank": 1,
         "ids": [
           "donnees.txt:6:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "vrais positifs et rappel",
@@ -476,6 +598,9 @@
         "ids": [
           "apprentissage.txt:1:1",
           "graphes.txt:1:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:1:1"
         ]
       },
       {
@@ -483,6 +608,9 @@
         "expected": "apprentissage.txt:2:1",
         "rank": 1,
         "ids": [
+          "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
           "apprentissage.txt:2:1"
         ]
       },
@@ -494,6 +622,9 @@
           "apprentissage.txt:3:1",
           "donnees.txt:6:1",
           "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:3:1"
         ]
       },
       {
@@ -503,6 +634,9 @@
         "ids": [
           "apprentissage.txt:4:1",
           "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:4:1"
         ]
       },
       {
@@ -512,6 +646,9 @@
         "ids": [
           "apprentissage.txt:5:1",
           "donnees.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:5:1"
         ]
       },
       {
@@ -519,6 +656,9 @@
         "expected": "apprentissage.txt:6:1",
         "rank": 1,
         "ids": [
+          "apprentissage.txt:6:1"
+        ],
+        "strict_ids": [
           "apprentissage.txt:6:1"
         ]
       },
@@ -528,6 +668,9 @@
         "rank": 1,
         "ids": [
           "reseaux.txt:1:1"
+        ],
+        "strict_ids": [
+          "reseaux.txt:1:1"
         ]
       },
       {
@@ -535,6 +678,9 @@
         "expected": "reseaux.txt:2:1",
         "rank": 1,
         "ids": [
+          "reseaux.txt:2:1"
+        ],
+        "strict_ids": [
           "reseaux.txt:2:1"
         ]
       },
@@ -546,13 +692,17 @@
           "reseaux.txt:3:1",
           "reseaux.txt:2:1",
           "reseaux.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "bail DHCP",
         "expected": "reseaux.txt:4:1",
         "rank": 1,
         "ids": [
+          "reseaux.txt:4:1"
+        ],
+        "strict_ids": [
           "reseaux.txt:4:1"
         ]
       },
@@ -563,6 +713,9 @@
         "ids": [
           "reseaux.txt:5:1",
           "donnees.txt:4:1"
+        ],
+        "strict_ids": [
+          "reseaux.txt:5:1"
         ]
       },
       {
@@ -570,6 +723,9 @@
         "expected": "systemes.txt:1:1",
         "rank": 1,
         "ids": [
+          "systemes.txt:1:1"
+        ],
+        "strict_ids": [
           "systemes.txt:1:1"
         ]
       },
@@ -579,13 +735,17 @@
         "rank": 1,
         "ids": [
           "systemes.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "défaut de page",
         "expected": "systemes.txt:3:1",
         "rank": 1,
         "ids": [
+          "systemes.txt:3:1"
+        ],
+        "strict_ids": [
           "systemes.txt:3:1"
         ]
       },
@@ -595,7 +755,8 @@
         "rank": 1,
         "ids": [
           "systemes.txt:4:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "relier deux commandes Linux",
@@ -604,7 +765,8 @@
         "ids": [
           "systemes.txt:5:1",
           "optimisation.txt:4:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "éviter le cyclage du simplexe",
@@ -613,13 +775,17 @@
         "ids": [
           "optimisation.txt:1:1",
           "systemes.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "coin nord ouest",
         "expected": "optimisation.txt:2:1",
         "rank": 1,
         "ids": [
+          "optimisation.txt:2:1"
+        ],
+        "strict_ids": [
           "optimisation.txt:2:1"
         ]
       },
@@ -631,13 +797,17 @@
           "reseaux.txt:4:1",
           "optimisation.txt:2:1",
           "optimisation.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "affectation bipartite",
         "expected": "optimisation.txt:4:1",
         "rank": 1,
         "ids": [
+          "optimisation.txt:4:1"
+        ],
+        "strict_ids": [
           "optimisation.txt:4:1"
         ]
       },
@@ -647,6 +817,9 @@
         "rank": 1,
         "ids": [
           "optimisation.txt:5:1"
+        ],
+        "strict_ids": [
+          "optimisation.txt:5:1"
         ]
       },
       {
@@ -654,6 +827,9 @@
         "expected": "graphes.txt:1:1",
         "rank": 1,
         "ids": [
+          "graphes.txt:1:1"
+        ],
+        "strict_ids": [
           "graphes.txt:1:1"
         ]
       },
@@ -663,6 +839,9 @@
         "rank": 1,
         "ids": [
           "donnees.txt:6:1"
+        ],
+        "strict_ids": [
+          "donnees.txt:6:1"
         ]
       },
       {
@@ -670,6 +849,9 @@
         "expected": "systemes.txt:3:1",
         "rank": 1,
         "ids": [
+          "systemes.txt:3:1"
+        ],
+        "strict_ids": [
           "systemes.txt:3:1"
         ]
       },
@@ -679,6 +861,9 @@
         "rank": 1,
         "ids": [
           "graphes.txt:5:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:5:1"
         ]
       },
       {
@@ -687,7 +872,8 @@
         "rank": 1,
         "ids": [
           "systemes.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "apprendre des exemples par cœur",
@@ -696,7 +882,8 @@
         "ids": [
           "apprentissage.txt:2:1",
           "donnees.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "comment détecter un circuit de coût inférieur à zéro",
@@ -705,7 +892,8 @@
         "ids": [
           "optimisation.txt:4:1",
           "optimisation.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       }
     ]
   },
@@ -714,6 +902,12 @@
     "top1": 37,
     "top3": 39,
     "mrr": 0.9458,
+    "strict": {
+      "top1": 26,
+      "top3": 26,
+      "unsupported": [],
+      "false_hits": []
+    },
     "distractors": 10,
     "unsupported": [
       "Quelle année Dijkstra a-t-il publié son algorithme ?",
@@ -737,6 +931,9 @@
         "ids": [
           "graphes.txt:1:1",
           "optimisation.txt:4:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:1:1"
         ]
       },
       {
@@ -747,6 +944,9 @@
           "graphes.txt:2:1",
           "graphes.txt:5:1",
           "graphes.txt:1:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:2:1"
         ]
       },
       {
@@ -755,7 +955,8 @@
         "rank": 1,
         "ids": [
           "graphes.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "ordonner les sommets sans arc entrant",
@@ -764,13 +965,17 @@
         "ids": [
           "graphes.txt:4:1",
           "graphes.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "Kruskal",
         "expected": "graphes.txt:5:1",
         "rank": 1,
         "ids": [
+          "graphes.txt:5:1"
+        ],
+        "strict_ids": [
           "graphes.txt:5:1"
         ]
       },
@@ -780,6 +985,9 @@
         "rank": 1,
         "ids": [
           "graphes.txt:6:1"
+        ],
+        "strict_ids": [
+          "graphes.txt:6:1"
         ]
       },
       {
@@ -787,6 +995,9 @@
         "expected": "donnees.txt:1:1",
         "rank": 1,
         "ids": [
+          "donnees.txt:1:1"
+        ],
+        "strict_ids": [
           "donnees.txt:1:1"
         ]
       },
@@ -797,7 +1008,8 @@
         "ids": [
           "donnees.txt:2:1",
           "apprentissage.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "fuite lors de la normalisation",
@@ -805,7 +1017,8 @@
         "rank": 1,
         "ids": [
           "donnees.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "conserver toutes les lignes de gauche",
@@ -815,6 +1028,9 @@
           "donnees.txt:4:1",
           "donnees.txt:2:1",
           "reseaux.txt:2:1"
+        ],
+        "strict_ids": [
+          "donnees.txt:4:1"
         ]
       },
       {
@@ -825,6 +1041,9 @@
           "donnees.txt:5:1",
           "donnees.txt:3:1",
           "optimisation.txt:1:1"
+        ],
+        "strict_ids": [
+          "donnees.txt:5:1"
         ]
       },
       {
@@ -833,7 +1052,8 @@
         "rank": 1,
         "ids": [
           "donnees.txt:6:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "vrais positifs et rappel",
@@ -842,6 +1062,9 @@
         "ids": [
           "apprentissage.txt:1:1",
           "graphes.txt:1:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:1:1"
         ]
       },
       {
@@ -849,6 +1072,9 @@
         "expected": "apprentissage.txt:2:1",
         "rank": 1,
         "ids": [
+          "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
           "apprentissage.txt:2:1"
         ]
       },
@@ -860,6 +1086,9 @@
           "apprentissage.txt:3:1",
           "donnees.txt:6:1",
           "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:3:1"
         ]
       },
       {
@@ -869,6 +1098,9 @@
         "ids": [
           "apprentissage.txt:4:1",
           "apprentissage.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:4:1"
         ]
       },
       {
@@ -878,6 +1110,9 @@
         "ids": [
           "apprentissage.txt:5:1",
           "donnees.txt:2:1"
+        ],
+        "strict_ids": [
+          "apprentissage.txt:5:1"
         ]
       },
       {
@@ -885,6 +1120,9 @@
         "expected": "apprentissage.txt:6:1",
         "rank": 1,
         "ids": [
+          "apprentissage.txt:6:1"
+        ],
+        "strict_ids": [
           "apprentissage.txt:6:1"
         ]
       },
@@ -894,6 +1132,9 @@
         "rank": 1,
         "ids": [
           "reseaux.txt:1:1"
+        ],
+        "strict_ids": [
+          "reseaux.txt:1:1"
         ]
       },
       {
@@ -901,6 +1142,9 @@
         "expected": "reseaux.txt:2:1",
         "rank": 1,
         "ids": [
+          "reseaux.txt:2:1"
+        ],
+        "strict_ids": [
           "reseaux.txt:2:1"
         ]
       },
@@ -912,13 +1156,17 @@
           "reseaux.txt:3:1",
           "reseaux.txt:5:1",
           "reseaux.txt:4:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "bail DHCP",
         "expected": "reseaux.txt:4:1",
         "rank": 1,
         "ids": [
+          "reseaux.txt:4:1"
+        ],
+        "strict_ids": [
           "reseaux.txt:4:1"
         ]
       },
@@ -930,6 +1178,9 @@
           "reseaux.txt:5:1",
           "donnees.txt:4:1",
           "donnees.txt:1:1"
+        ],
+        "strict_ids": [
+          "reseaux.txt:5:1"
         ]
       },
       {
@@ -937,6 +1188,9 @@
         "expected": "systemes.txt:1:1",
         "rank": 1,
         "ids": [
+          "systemes.txt:1:1"
+        ],
+        "strict_ids": [
           "systemes.txt:1:1"
         ]
       },
@@ -947,13 +1201,17 @@
         "ids": [
           "systemes.txt:2:1",
           "graphes.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "défaut de page",
         "expected": "systemes.txt:3:1",
         "rank": 1,
         "ids": [
+          "systemes.txt:3:1"
+        ],
+        "strict_ids": [
           "systemes.txt:3:1"
         ]
       },
@@ -963,7 +1221,8 @@
         "rank": 1,
         "ids": [
           "systemes.txt:4:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "relier deux commandes Linux",
@@ -973,7 +1232,8 @@
           "systemes.txt:5:1",
           "optimisation.txt:4:1",
           "graphes.txt:5:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "éviter le cyclage du simplexe",
@@ -982,13 +1242,17 @@
         "ids": [
           "optimisation.txt:1:1",
           "systemes.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "coin nord ouest",
         "expected": "optimisation.txt:2:1",
         "rank": 1,
         "ids": [
+          "optimisation.txt:2:1"
+        ],
+        "strict_ids": [
           "optimisation.txt:2:1"
         ]
       },
@@ -1000,13 +1264,17 @@
           "reseaux.txt:4:1",
           "optimisation.txt:2:1",
           "optimisation.txt:3:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "affectation bipartite",
         "expected": "optimisation.txt:4:1",
         "rank": 1,
         "ids": [
+          "optimisation.txt:4:1"
+        ],
+        "strict_ids": [
           "optimisation.txt:4:1"
         ]
       },
@@ -1016,6 +1284,9 @@
         "rank": 1,
         "ids": [
           "optimisation.txt:5:1"
+        ],
+        "strict_ids": [
+          "optimisation.txt:5:1"
         ]
       },
       {
@@ -1023,6 +1294,9 @@
         "expected": "graphes.txt:1:1",
         "rank": 1,
         "ids": [
+          "graphes.txt:1:1"
+        ],
+        "strict_ids": [
           "graphes.txt:1:1"
         ]
       },
@@ -1032,6 +1306,9 @@
         "rank": 1,
         "ids": [
           "donnees.txt:6:1"
+        ],
+        "strict_ids": [
+          "donnees.txt:6:1"
         ]
       },
       {
@@ -1040,6 +1317,9 @@
         "rank": 1,
         "ids": [
           "systemes.txt:3:1"
+        ],
+        "strict_ids": [
+          "systemes.txt:3:1"
         ]
       },
       {
@@ -1047,6 +1327,9 @@
         "expected": "graphes.txt:5:1",
         "rank": 1,
         "ids": [
+          "graphes.txt:5:1"
+        ],
+        "strict_ids": [
           "graphes.txt:5:1"
         ]
       },
@@ -1057,7 +1340,8 @@
         "ids": [
           "systemes.txt:5:1",
           "donnees.txt:4:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "apprendre des exemples par cœur",
@@ -1066,7 +1350,8 @@
         "ids": [
           "donnees.txt:3:1",
           "apprentissage.txt:2:1"
-        ]
+        ],
+        "strict_ids": []
       },
       {
         "question": "comment détecter un circuit de coût inférieur à zéro",
@@ -1075,7 +1360,8 @@
         "ids": [
           "optimisation.txt:3:1",
           "optimisation.txt:4:1"
-        ]
+        ],
+        "strict_ids": []
       }
     ]
   }

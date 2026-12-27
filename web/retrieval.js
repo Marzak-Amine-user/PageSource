@@ -82,7 +82,9 @@ function correct(w) {
   }
   return found.size === 1 ? [...found][0] : w;
 }
-function retrieve(q, mode, doc="") {
+function retrieve(q, mode, doc="", strict=false) {
+  const required = strict ? [...new Set(words(q).map(w=>mode==="words"?w:correct(w)))] : [];
+  if (strict && (!required.length || required.some(w=>!corpus.postings.has(w)))) return [];
   let scores;
   if (mode==="bm25") scores=bm25(q);
   else {
@@ -93,6 +95,6 @@ function retrieve(q, mode, doc="") {
     scores=a.map((value,i)=> w ? (1-w)*value+w*b[i] : value);
   }
   return corpus.rows.map((r,i) => ({...r,score:scores[i]}))
-    .filter(r => (!doc || r.id===doc) && r.score >= (mode==="bm25" ? 1e-8 : .12))
+    .filter((r,i) => (!doc || r.id===doc) && required.every(w=>corpus.postings.get(w).has(i)) && r.score >= (mode==="bm25" ? 1e-8 : .12))
     .sort((a,b) => b.score-a.score).slice(0,5);
 }

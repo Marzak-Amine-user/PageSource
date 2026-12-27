@@ -109,7 +109,8 @@ function results() {
     <p>${esc(h.text)}</p></button>`).join("");
   if (hits.length) show(0);
   else $("reader").textContent = lastQuestion ?
-    "Aucun passage suffisamment proche. Essayez un autre terme ou retirez le filtre." :
+    ($("strict").checked ? "Aucun passage ne réunit tous les mots clés au seuil demandé. Décochez le filtre ou raccourcissez la question." :
+    "Aucun passage suffisamment proche. Essayez un autre terme ou retirez le filtre.") :
     "Posez une question pour retrouver le texte et sa page.";
 }
 $("hits").onclick = e => {
@@ -137,6 +138,7 @@ async function ask() {
     $("comparison").hidden=true;
     return;
   }
+  const strict = $("strict").checked;
   const version = ++generation;
   readerVersion++;
   clearFile();
@@ -154,7 +156,7 @@ async function ask() {
   try {
     const useAI=privateMode && local && $("synthesize").checked;
     const payload = privateMode && local ? await (await api(useAI?"answer":"search","POST",
-      JSON.stringify({question,mode,document}))).json() : retrieve(question,mode,document);
+      JSON.stringify({question,mode,document,strict}))).json() : retrieve(question,mode,document,strict);
     const rows=useAI ? payload.sources : payload;
     if (version!==generation) return;
     hits=rows;
@@ -172,7 +174,7 @@ async function ask() {
   }
 }
 $("form").onsubmit=e=>{e.preventDefault();ask();};
-$("mode").onchange=$("document").onchange=ask;
+$("strict").onchange=$("mode").onchange=$("document").onchange=ask;
 
 function shelf() {
   $("scope").textContent = (privateMode?(local?"Base locale":"Session privée"):"Démonstration")+" · "+docs.length+
@@ -195,6 +197,7 @@ function shelf() {
 async function setMode(usePrivate) {
   ++generation;
   privateMode=usePrivate;
+  $("strict").checked=false;
   $("aiOption").hidden=!(local && privateMode);
   $("synthesize").checked=false;
   $("draft").hidden=true;
@@ -276,6 +279,7 @@ $("files").onchange=async e=>{
 };
 function example(q) {
   tab("search");
+  $("strict").checked=false;
   $("q").value=q;
   $("document").value="";
   ask();
@@ -308,6 +312,7 @@ const engines = {words:"Mots exacts",hybrid:"Hybride",bm25:"BM25"};
 $("compare").onclick=async()=>{
   const question=$("q").value.trim();
   if(!question) { $("q").focus(); return; }
+  const strict=$("strict").checked;
   const doc=$("document").value;
   const panel=$("comparison");
   const version=generation;
@@ -318,7 +323,7 @@ $("compare").onclick=async()=>{
   try {
     const groups=await Promise.all(Object.entries(engines).map(async ([mode,label])=>{
       const list=privateMode && local ? await (await api("search","POST",
-        JSON.stringify({question,mode,document:doc}))).json():retrieve(question,mode,doc);
+        JSON.stringify({question,mode,document:doc,strict}))).json():retrieve(question,mode,doc,strict);
       return `<div><b>${label}</b>${list.length?list.slice(0,3).map((r,i)=>
         `<button data-engine="${mode}" data-rank="${i}">${i+1}. ${esc(r.name)} · p. ${r.page}
         <small>${esc(r.text.slice(0,75))}…</small></button>`).join(""):"<p>Aucun résultat</p>"}</div>`;
@@ -335,7 +340,23 @@ $("compare").onclick=async()=>{
     };
   } catch(e) { if(version===generation) panel.textContent=e.message; }
 };
-$("q").addEventListener("input",()=>{$("comparison").hidden=true;});
+$("q").addEventListener("input",()=>{
+  ++generation;
+  ++readerVersion;
+  hits=[];
+  lastQuestion="";
+  $("grid").hidden=false;
+  $("submit").disabled=false;
+  $("submit").textContent="Rechercher";
+  for(const id of ["comparison","draft"]) {
+    $(id).hidden=true;
+    $(id).replaceChildren();
+  }
+  $("comparison").onclick=null;
+  delete $("comparison").dataset.query;
+  message("");
+  results();
+});
 if (inBrowser && !pdfAvailable) $("files").accept=".txt";
 $("files").onfocus=()=>message("");
 document.addEventListener("keydown",e=>{
@@ -372,7 +393,9 @@ function renderDraft(claims) {
   box.insertAdjacentHTML("beforeend","<p class='sub'>Les citations sont contrôlées mot pour mot. Vérifiez le raisonnement avec les pages indiquées.</p>");
 }
 
-const stress=DEMO.metrics.hybrid.unsupported;
+const hybrid=DEMO.metrics.hybrid;
+const stress=hybrid.unsupported;
+$("strictReport").textContent=`Avec « Tous les mots clés », le moteur hybride exige chaque terme significatif dans le même passage. Sur ce corpus, il renvoie un passage pour ${hybrid.strict.unsupported.length} des ${hybrid.distractors} questions pièges. En contrepartie, le premier passage est correct pour ${hybrid.strict.top1} questions sur ${hybrid.n}, contre ${hybrid.top1} sans filtre. Les synonymes peuvent être écartés.`;
 $("hardCases").textContent=stress.length+" questions sur "+DEMO.metrics.hybrid.distractors+
   " sans réponse mais proches des cours ont fait remonter un passage en mode hybride. Un résultat pertinent pour le thème peut omettre le fait demandé. Essayez ces exemples.";
 for(const q of stress) {

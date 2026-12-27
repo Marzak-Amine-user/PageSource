@@ -1,4 +1,5 @@
 """Smoke-test both distributions using Chrome and an isolated, temporary database."""
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -22,12 +23,20 @@ def exercise(page, width, pdf):
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
         page.screenshot(path=f"local/screens/{width}.png", full_page=True)
         el("#q").fill("zoologie australienne")
+        expect(el("#save")).to_be_disabled()
+        expect(el(".hit")).to_have_count(0)
         el("#submit").click()
         expect(el("#reader")).to_contain_text("Aucun passage")
         el("[data-tab=bench]").click()
         expect(el("#metrics")).to_contain_text("38 / 40")
         expect(el("#metrics")).to_contain_text("37 / 40")
         el("#stress button").first.click()
+        expect(el(".coverage")).to_be_visible()
+        el("#strict").check()
+        expect(el(".hit")).to_have_count(0)
+        el("#compare").click()
+        expect(el(".columns > div p")).to_have_count(3)
+        el("#strict").uncheck()
         expect(el(".coverage")).to_be_visible()
         el("[data-tab=library]").click()
         expect(el(".book")).to_have_count(6)
@@ -84,10 +93,35 @@ def hosted(page, width, pdf):
     with page.expect_download() as save:
         el("#exportNotes").click()
     assert "Mon annotation" in Path(save.value.path()).read_text()
+    with page.expect_download() as backup:
+        el("#backup").click()
+    archive = json.loads(Path(backup.value.path()).read_text())
+    assert archive["cards"][0]["note"] == "Mon annotation"
+    assert "context" not in archive["cards"][0]
+
+    def restore(data):
+        el("#archive").set_input_files({"name":"notes.json","mimeType":"application/json",
+                                       "buffer":json.dumps(data).encode()})
+
+    el("[data-drop]").click()
+    restore(dict(archive, cards=archive["cards"] + [{}]))
+    expect(el("#archiveStatus")).to_contain_text("annulé")
+    expect(el(".note")).to_have_count(0)
+    restore(archive)
+    expect(el("textarea")).to_have_value("Mon annotation")
+    el("textarea").fill("Correction")
+    restore(archive)
+    expect(el("#archiveStatus")).to_contain_text("1 doublon")
+    expect(el("textarea")).to_have_value("Correction")
     el("#start").click()
     expect(el("#answer")).to_be_hidden()
     el("#reveal").click()
+    el("#again").click()
+    el("#retry").click()
+    expect(el("#answer")).to_be_hidden()
+    el("#reveal").click()
     el("#known").click()
+    expect(el("#retry")).to_have_count(0)
     expect(el("#quiz")).to_contain_text("1 / 1")
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     el("[data-tab=library]").click()

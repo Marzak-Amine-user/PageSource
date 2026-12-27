@@ -43,6 +43,21 @@ class Documents(unittest.TestCase):
     def query(self, q="marge totale", **kw):
         return self.client.post("/api/search", json={"question": q, **kw})
 
+    def test_strict_same_passage_and_document(self):
+        doc = self.upload().json()
+        for mode in ("hybrid", "words", "bm25"):
+            with self.subTest(mode=mode):
+                rows = self.query("marge totale", strict=True, document=doc["id"], mode=mode).json()
+                self.assertEqual([r["page"] for r in rows], [3])
+                self.assertEqual(self.query("marge graphes", mode=mode, strict=True).json(), [])
+                self.assertEqual(self.query("marge inconnue", mode=mode, strict=True).json(), [])
+                self.assertTrue(self.query("marge inconnue", mode=mode).json())
+
+    def test_strict_typo(self):
+        self.upload("cours.txt", b"Une transaction atomique")
+        self.assertTrue(self.query("trasnaction", strict=True).json())
+        self.assertEqual(self.query("trasnaction", strict=True, mode="words").json(), [])
+
     def test_extract_real_pdf_with_blank_page(self):
         data = self.upload().json()
         self.assertEqual((data["pages"], data["blank"]), (3, 1))
